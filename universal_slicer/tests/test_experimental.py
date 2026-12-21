@@ -59,3 +59,14 @@ class ExperimentalContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"identity changed"):
             self.adapter.run("orca_experimental_read",{"action":"app_state"})
         self.adapter._call.assert_not_called()
+
+    def test_official_list_preserves_native_pagination(self):
+        self.adapter._call.return_value={"items":[{"key":"wall_loops","value":"4"}],"next_offset":1}
+        result=self.adapter.run("orca_experimental_read",{"action":"settings_list","category":"process","limit":1})
+        self.adapter._call.assert_called_once_with("settings_list",{"type":"process","offset":0,"limit":1})
+        self.assertEqual(result["native"]["next_offset"],1)
+
+    def test_plate_lock_requires_readback(self):
+        self.adapter._call.side_effect=[{},{"items":[{"index":0,"locked":False}]}]
+        with self.assertRaisesRegex(ValueError,"readback mismatch"):
+            self.adapter.run("orca_experimental_write",{"action":"plate_lock","plate":0,"locked":True})
