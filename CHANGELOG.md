@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a25 - Native scoped Process batches
+
+- Expanded native Orca scoped numeric Process control via live Slyto, verified change and restored inherited values in QA; new 224, qualified {'object': 143, 'part': 81}, {'exposed': 1308, 'read_verified': 1306, 'control_verified': 340}. No physical print.
+
 ## 0.3.0a24 - Native scoped Process controls
 
 - Native Orca object and part setting overrides, exact scope and provenance checks, null reset restoring inherited values; verified {'object': 3, 'part': 3}, {'exposed': 1308, 'read_verified': 1306, 'control_verified': 116}. No physical print.
