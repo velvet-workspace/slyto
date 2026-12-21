@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a29 - Native multipreset Process controls
+
+- Native multi-preset Process control using existing native profile and official scoped setting writers, verified changed settings and exact source/fixture restoration. New verified control delta by installation: {'anycubic-slicer-next-d78a4852': 11, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 42, 'flash-studio-desktop-f485f4ba': 72, 'orcaslicer-d15e9367': 3, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 5, 'snapmaker-orca-51a51e71': 30, 'orca-official-experimental:02.08.01.55': 13}. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1884}. No physical printing, no new slicing engine.
+
 ## 0.3.0a28 - Flash native Process profile controls
 
 - Flash Studio Desktop 1.7.25: reuse existing native CLI and Process profile copy implementation. Verified 87 changed Process keys through the installed engine, preserves original profile/model and unrelated eligible keys; Flash coverage {'exposed': 364, 'read_verified': 364, 'control_verified': 87}. Saved 3MF export remains unsupported (native crash); no GUI or physical printing claim.
