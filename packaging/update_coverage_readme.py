@@ -11,11 +11,13 @@ def render(data):
     if data.get("status") != "ok" or data.get("view") != "summary":
         raise ValueError("Expected a successful coverage summary")
     lines = [START, "## Component coverage", "",
-             "Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence.", "",
+             "Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence. A component verified for both is counted once in each column; the two columns are not additive.", "",
              "| Slicer | Version | Components exposed | Read verified | Control verified |",
              "|---|---|---:|---:|---:|"]
     for row in sorted(data["installations"],key=lambda x:(x["name"],x["version"])):
         c=row["components"]
+        if not (0 <= c["read_verified"] <= c["exposed"] and 0 <= c["control_verified"] <= c["exposed"]):
+            raise ValueError("Invalid component counts")
         lines.append(f'| {row["name"]} | {row["version"]} | {c["exposed"]} | {c["read_verified"]} | {c["control_verified"]} |')
     lines.extend(["", "Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.", "", "Use read.coverage with view=components and an exact slicer_id for individual component status. Legacy diagnostics remain available for QA.", END])
     return "\n".join(lines)

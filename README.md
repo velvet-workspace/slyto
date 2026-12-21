@@ -50,7 +50,7 @@ To regenerate the table before a release, save the local `read.coverage` summary
 <!-- SLYTO-COVERAGE-START -->
 ## Component coverage
 
-Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence.
+Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence. A component verified for both is counted once in each column; the two columns are not additive.
 
 | Slicer | Version | Components exposed | Read verified | Control verified |
 |---|---|---:|---:|---:|
@@ -60,7 +60,7 @@ Each unique native component is counted once per exact installed slicer version.
 | Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
 | OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
 | OrcaSlicer | 2.5.2 | 682 | 653 | 184 |
-| PrusaSlicer | 2.9.7 | 226 | 219 | 38 |
+| PrusaSlicer | 2.9.7 | 235 | 228 | 64 |
 | QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
 | Snapmaker Orca | 2.4.2 | 560 | 519 | 193 |

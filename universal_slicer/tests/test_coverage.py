@@ -95,3 +95,10 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(len(component_rows(set(),set(),[],scoped=found)),3)
                 p.write_bytes(b"changed")
                 self.assertEqual(scoped_components([row],Path(tmp)),[])
+
+    def test_overlap_is_not_additive_and_scoped_alias_merges(self):
+        rows=component_rows({"a"},{"a"},[],{"b"},[{"key":"setting:a","kind":"scoped_setting","read_verified":True,"control_verified":True}]*3)
+        self.assertEqual(len(rows),2)
+        self.assertEqual(sum(r["read_verified"] for r in rows),1)
+        self.assertEqual(sum(r["control_verified"] for r in rows),1)
+        self.assertEqual(len({r["key"] for r in rows}),2)
