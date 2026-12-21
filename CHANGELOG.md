@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a13 - Correct aggregate coverage publication
+
+- Preserve the existing verified stock coverage from the canonical live MCP and add the official native experimental row: 3,988 exposed, 3,836 read, 1,022 control across exact versions. The alpha.12 isolated workspace snapshot underreported stock evidence; the live implementation retained it. No change to native actions or physical printing.
+
 ## 0.3.0a12 - Official Orca experimental MCP coverage
 
 - Adopt official native MCP settings list, preset discovery, object detail, effective object settings, project and plate settings, qualified object/plate controls under the four Slyto tools.

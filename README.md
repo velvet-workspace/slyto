@@ -59,7 +59,7 @@ Pass `view: "operations"` or `view: "settings"` and a discovered `slicer_id` for
 
 For a migration, run Slyto with repeatable `--evidence-root PATH` options pointing to trusted prior local workspaces. The service reads their receipts without rewriting historical files and matches exact installation IDs and versions. Keep the original files available; relocated copies without a matching original are rejected. Local workspaces, journals and raw project values are not published. Coverage summaries are read-only and remain under the four-tool interface.
 
-To regenerate the table before a release, save the local `read.coverage` summary as JSON, then run `python packaging/update_coverage_readme.py path/to/summary.json`. Only aggregate counts are written to the public README.
+To regenerate the table before a release, save the local `read.coverage` summary as JSON, then run `python packaging/update_coverage_readme.py path/to/summary.json`. Only aggregate counts are written to the public README. Generate from the canonical local MCP with its stock receipt workspace and experimental evidence roots; an isolated experimental session is not a substitute for the stock coverage snapshot.
 
 <!-- SLYTO-COVERAGE-START -->
 ## Component coverage
@@ -68,17 +68,17 @@ Each unique native component is counted once per exact installed slicer version.
 
 | Slicer | Version | Components exposed | Read verified | Control verified |
 |---|---|---:|---:|---:|
-| Anycubic Slicer Next | 2.0.0.7 | 9 | 2 | 7 |
-| Bambu Studio | 02.09.02.65 | 566 | 542 | 35 |
-| ElegooSlicer | 1.5.3.5 | 9 | 2 | 7 |
+| Anycubic Slicer Next | 2.0.0.7 | 280 | 273 | 119 |
+| Bambu Studio | 02.09.02.65 | 581 | 542 | 185 |
+| ElegooSlicer | 1.5.3.5 | 141 | 134 | 80 |
 | Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
 | OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
-| OrcaSlicer | 2.5.2 | 682 | 653 | 66 |
+| OrcaSlicer | 2.5.2 | 682 | 653 | 184 |
 | OrcaSlicer (official experimental) | 02.08.01.55 | 811 | 809 | 6 |
-| PrusaSlicer | 2.9.7 | 235 | 219 | 7 |
-| QIDI Studio | 02.07.01.57 | 9 | 2 | 7 |
-| QIDI Studio | 02.07.02.73 | 499 | 492 | 7 |
-| Snapmaker Orca | 2.4.2 | 544 | 519 | 61 |
+| PrusaSlicer | 2.9.7 | 235 | 228 | 64 |
+| QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
+| QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
+| Snapmaker Orca | 2.4.2 | 560 | 519 | 193 |
 
 Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.
 
