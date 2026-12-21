@@ -1,0 +1,60 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from universal_slicer.service import Service
+from universal_slicer.facade import Facade
+from universal_slicer.coverage import setting_evidence
+
+class CoverageTests(unittest.TestCase):
+    def test_receipt_roots_and_relocated_original(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = root/"old"
+            original = old/"nested"/"mcp-receipts"/"one.json"
+            original.parent.mkdir(parents=True)
+            index = old/"mcp-receipts"
+            index.mkdir()
+            row = {"schema":"velvetos.universal_slicer.receipt.v1","receipt_id":"one",
+                   "evidence_path":str(original)}
+            original.write_text(json.dumps(row))
+            (index/"one.json").write_text(json.dumps(row))
+            service=Service(root/"new",evidence_roots=[old])
+            self.assertEqual(len(service.receipts),1)
+            self.assertEqual(service.receipt_issues["invalid"],0)
+            original.write_text("{}")
+            service.refresh_receipts()
+            self.assertEqual(len(service.receipts),0)
+            self.assertEqual(service.receipt_issues["invalid"],1)
+
+    def test_setting_proof_not_inferred_from_schema(self):
+        rows=[{"tool":"profile_process_inspect","result":{"effective_values":{"a":1}}},
+              {"tool":"project_configure_copy","result":{"requested_changes":{"b":2,"c":3},
+                  "applied_settings":{"b":2},"requested_effects_verified":True}},
+              {"tool":"project_configure_copy","result":{"requested_changes":{"c":3}}}]
+        with patch("universal_slicer.coverage.assess",side_effect=[
+                ({"operation_verified":True},None),({"operation_verified":True},None),
+                ({"execution_attempted":True},None)]):
+            self.assertEqual(setting_evidence(rows,{"a","b","c","d"},Path(".")),
+                             ({"a"},{"b"},{"c"}))
+
+    def test_coverage_discoverable_in_catalog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            facade=Facade(Service(tmp))
+            result=facade.call("read",{"operation":"catalog","arguments":{"operation":"coverage"}})
+            self.assertEqual(result["operations"][0]["operation"],"coverage")
+            self.assertEqual(len(facade.tools()),4)
+
+    def test_native_export_hash_controls_recovered_key_evidence(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"native.json"
+            path.write_text('{"a":1}')
+            row={"tool":"project_export_settings","result":{"status":"verified","input_unchanged":True,
+                 "artifact":{"path":str(path),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()}}}
+            with patch("universal_slicer.coverage.assess",return_value=({"operation_verified":True},None)), \
+                 patch("universal_slicer.coverage._safe_serialized_value",return_value=True):
+                self.assertEqual(setting_evidence([row],{"a"},Path(tmp),{"a":[]})[0],{"a"})
+                path.write_text('{"a":2}')
+                self.assertEqual(setting_evidence([row],{"a"},Path(tmp),{"a":[]})[0],set())

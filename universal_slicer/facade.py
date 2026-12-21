@@ -29,7 +29,7 @@ class Facade:
         result = []
         for group in GROUPS:
             names = sorted(self.operations[group])
-            names += ["catalog"] if group == "read" else ["status"] if group == "print" else []
+            names += ["catalog", "coverage"] if group == "read" else ["status"] if group == "print" else []
             result.append({"name": group, "description": notes[group],
                 "inputSchema": {"type":"object","properties":{"operation":{"type":"string","enum":names},"arguments":{"type":"object","default":{}}},
                     "required":["operation"],"additionalProperties":False},
@@ -52,13 +52,19 @@ class Facade:
                     if "outputSchema" in op:
                         row["outputSchema"] = op["outputSchema"]
                 rows.append(row)
+        if a.get("operation") == "coverage" and a.get("group", "read") == "read":
+            from .coverage import QUERY_SCHEMA
+            rows.append({"group":"read","operation":"coverage","description":"Evidence-backed operation and setting coverage by exact slicer version.","inputSchema":QUERY_SCHEMA})
         if a.get("operation") and not rows:
             raise ValueError("Unknown operation in catalog")
-        return {"status":"ok","public_tools":list(GROUPS),"operation_count":sum(map(len,self.operations.values())),"operations":rows,"physical_print_available":False}
+        return {"status":"ok","public_tools":list(GROUPS),"operation_count":sum(map(len,self.operations.values())),"operations":rows,"physical_print_available":False,"meta_operations":["catalog","coverage"]}
 
     def call(self, name, payload):
         operation = payload["operation"]
         args = payload.get("arguments", {})
+        if name == "read" and operation == "coverage":
+            from .coverage import coverage
+            return coverage(self.service, self.operations, args)
         if name == "read" and operation == "catalog":
             return self.catalog(args)
         if name == "print" and operation == "status":
