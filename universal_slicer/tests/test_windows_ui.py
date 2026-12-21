@@ -18,7 +18,7 @@ class WindowsUiContractTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.root = pathlib.Path(self.temporary.name)
+        self.root = pathlib.Path(self.temporary.name).resolve(strict=True)
         # Fake test executables have no PE resource. The Snap fixture is 2.4.1;
         # actual stale-version rejection has separate metadata-reader contracts.
         reader = patch.object(ui, "_windows_file_versions", side_effect=lambda paths: {
