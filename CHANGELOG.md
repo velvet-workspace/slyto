@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a10 â€” Dagu native coverage increment
+
+- Community-derived scoped native write/readback: 31 additional verified native control components across exact installed versions, with failures retained separately.
+- Regenerated aggregate README coverage from the deployed MCP. No physical printer dispatch.
+
 ## 0.3.0a9 - Exact scoped component evidence
 
 - Recover object, part, height-range and material settings from retained exact-version, verified native receipts. Recheck saved write artifact hashes and merge aliases. Separate scopes only where independently controlled.
