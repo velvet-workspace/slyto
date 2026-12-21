@@ -14,7 +14,7 @@ from .generate_matrix import assess
 
 QUERY_SCHEMA = {"type":"object","properties":{
     "slicer_id":{"type":"string"},"view":{"enum":["summary","components","operations","settings","official"]},
-    "query":{"type":"string","maxLength":120},"offset":{"type":"integer","minimum":0},
+    "include_legacy":{"type":"boolean","default":False},"query":{"type":"string","maxLength":120},"offset":{"type":"integer","minimum":0},
     "limit":{"type":"integer","minimum":1,"maximum":100}},"additionalProperties":False}
 
 
@@ -69,7 +69,7 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
 def runtime_setting_keys(receipts, workspace):
     """Only verified native profile keys; never claim full source inventory."""
     rows = [r for r in receipts if r.get("tool") in
-            {"profile_process_inspect", "profile_process_configure_copy", "installed_process_profile_read"}]
+            {"profile_process_inspect", "profile_process_configure_copy", "prusa_profile_configure_copy", "installed_process_profile_read"}]
     keys = set()
     for row in rows:
         result = row.get("result", {})
@@ -257,6 +257,31 @@ def experimental_component_inventory(roots):
     return {version:sorted(rows.values(),key=lambda r:r["key"]) for version,rows in targets.items() if rows}
 
 
+def partition_installations(installations):
+    """One known newest numeric stable release per product; unknown versions remain visible.
+    Experimental inventory is handled separately; exact legacy IDs remain queryable.
+    Unversioned duplicates are not active when a known release exists.
+    """
+    groups = {}
+    for target in installations:
+        groups.setdefault(target["name"].casefold(), []).append(target)
+    current, legacy = [], []
+    for group in groups.values():
+        known = [x for x in group if re.fullmatch(r"\d+(?:\.\d+)+", str(x.get("version","")))]
+        unknown = [x for x in group if x not in known]
+        if known:
+            def rank(x):
+                version = tuple(int(i) for i in x["version"].split("."))
+                return (version, x.get("version_source")=="windows_uninstall_registry", x["id"])
+            selected = max(known,key=rank)
+            current.append(selected)
+            legacy.extend(x for x in known if x is not selected)
+            legacy.extend(unknown)
+        else:
+            current.extend(unknown)
+    return current, legacy
+
+
 def coverage(service, operations, args):
     jsonschema.validate(args, QUERY_SCHEMA)
     view = args.get("view","summary")
@@ -281,7 +306,9 @@ def coverage(service, operations, args):
                          "status":"mapped"} for x in official["commands"]])}
     summaries=[]
     union=set()
-    for target in inventory["installations"]:
+    active, legacy = partition_installations(inventory["installations"])
+    selected = inventory["installations"] if args.get("slicer_id") or args.get("include_legacy") else active
+    for target in selected:
         if args.get("slicer_id") and target["id"]!=args["slicer_id"]:
             continue
         cat=service.catalog(target["id"])
@@ -345,6 +372,6 @@ def coverage(service, operations, args):
             "stock_operations":len(stock_names),"distinct_operations_with_evidence":len(union),
             "receipt_count":len(service.receipts),"receipt_issues":service.receipt_issues,
             "official_source_commands":len(official["commands"]),
-            "installations":summaries,"experimental_history":experimental_history([service.workspace]+service.evidence_roots),
+            "installations":summaries,"legacy_installations":[{"slicer_id":x["id"],"name":x["name"],"version":x["version"]} for x in legacy],"experimental_history":experimental_history([service.workspace]+service.evidence_roots),
             "limitations":["Unknown versions cannot inherit proof. Settings counts are conservative, process and saved-export scope only; runtime mapping is not a full source inventory; not all values or GUI scopes.",
                            "Physical printing unavailable. Noncallable/unmapped vendor functions are not included in the implemented-operation denominator."]}

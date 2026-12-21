@@ -4,8 +4,8 @@ from pathlib import Path
 from .source_settings import _EXCLUDED
 META={"type","from","setting_id","instantiation","inherits","compatible_printers","compatible_printers_condition","is_custom_defined","name","print_settings_id","version","description","filename_format"}
 def read_installed(target,profile=None):
-    if (target.get("name"),target.get("version"))!=("Flash Studio Desktop","1.7.24"):
-        raise ValueError("Installed process preset reader qualified only for Flash Studio Desktop 1.7.24")
+    if target.get("name")!="Flash Studio Desktop" or target.get("version") not in {"1.7.24","1.7.25"}:
+        raise ValueError("Installed process preset reader qualified only for Flash Studio Desktop 1.7.24 and 1.7.25")
     root=(Path(target["installation_root"])/"resources"/"profiles"/"Flashforge"/"process").resolve(strict=True)
     files=sorted(root.glob("*.json"))
     if profile is not None:
