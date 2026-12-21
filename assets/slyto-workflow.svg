@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 228" role="img" aria-labelledby="title desc">
+<title id="title">How Slyto works</title><desc id="desc">An AI client sends requests to Slyto, the local MCP server, which routes supported operations to native slicers and returns results.</desc>
+<rect width="960" height="228" rx="20" fill="#241419"/>
+<g fill="#321D21" stroke="#634047" stroke-width="1.2"><rect x="24" y="28" width="260" height="172" rx="14"/><rect x="350" y="28" width="260" height="172" rx="14" stroke="#FF8A24" stroke-width="1.8"/><rect x="676" y="28" width="260" height="172" rx="14"/></g>
+<g fill="none" stroke="#FF8A24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M297 105H337m-7-6 7 6-7 6M337 123H297m7-6-7 6 7 6M623 105H663m-7-6 7 6-7 6M663 123H623m7-6-7 6 7 6"/>
+</g>
+<g transform="translate(130 46)" stroke="#FFD34E" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 1h38a6 6 0 0 1 6 6v23a6 6 0 0 1-6 6H20L9 46V36H5a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6Z"/><path d="M11 13h26M11 23h20"/></g>
+<g transform="translate(453 34) scale(.43)"><g transform="translate(0 5)">
+  <path fill="#FFD34E" d="M64 16 105 37 64 58 23 37Z"/>
+  <path fill="#FFB52C" d="M23 37 64 58V66L23 45Z"/>
+  <path fill="#DC9324" d="M64 58 105 37V45L64 66Z"/>
+  <path fill="#FF8A24" d="M23 53 64 74V84L23 63Z"/>
+  <path fill="#D95B24" d="M64 74 105 53V63L64 84Z"/>
+  <path fill="#EF3944" d="M23 71 64 92V102L23 81Z"/>
+  <path fill="#B92535" d="M64 92 105 71V81L64 102Z"/>
+</g></g>
+<g transform="translate(779 47)" fill="none" stroke="#FFD34E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="0" y="0" width="54" height="41" rx="5"/><path d="M0 10h54M10 23l17-9 17 9-17 9zM10 28l17 9 17-9"/></g>
+<g text-anchor="middle" font-family="Arial, Helvetica, sans-serif">
+  <g fill="#FFF8EA" font-weight="700" font-size="25"><text x="154" y="132">AI client</text><text x="480" y="132">Slyto</text><text x="806" y="132">Native slicers</text></g>
+  <g fill="#E3C9C1" font-size="17"><text x="154" y="160">Natural-language requests</text><text x="480" y="160">Local MCP routing</text><text x="806" y="160">Native projects &amp; results</text></g>
+</g>
+</svg>

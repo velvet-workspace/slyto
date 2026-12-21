@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 256" role="img" aria-labelledby="title desc">
+<title id="title">Slyto</title><desc id="desc">Slyto wordmark alongside a stylized layered object and its slicing planes.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#241419"/><stop offset="1" stop-color="#381A1B"/></linearGradient>
+  <linearGradient id="plane" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD34E"/><stop offset="1" stop-color="#FF8A24"/></linearGradient>
+  <clipPath id="bounds"><rect width="960" height="256" rx="24"/></clipPath>
+</defs>
+<g clip-path="url(#bounds)">
+<rect width="960" height="256" fill="url(#bg)"/>
+<g transform="translate(25 62) scale(1.14)"><g transform="translate(0 5)">
+  <path fill="#FFD34E" d="M64 16 105 37 64 58 23 37Z"/>
+  <path fill="#FFB52C" d="M23 37 64 58V66L23 45Z"/>
+  <path fill="#DC9324" d="M64 58 105 37V45L64 66Z"/>
+  <path fill="#FF8A24" d="M23 53 64 74V84L23 63Z"/>
+  <path fill="#D95B24" d="M64 74 105 53V63L64 84Z"/>
+  <path fill="#EF3944" d="M23 71 64 92V102L23 81Z"/>
+  <path fill="#B92535" d="M64 92 105 71V81L64 102Z"/>
+</g><g fill="#FFF8EA"><path d="M141 45c0-10 9-17 23-17 10 0 19 3 26 9l-7 10c-6-4-12-6-19-6-7 0-10 2-10 5 0 4 4 5 14 8 15 4 23 9 23 21 0 12-10 20-26 20-12 0-23-4-31-12l8-10c7 6 14 9 23 9 8 0 12-2 12-6 0-4-5-6-15-9-14-4-21-9-21-22z"/><path d="M204 29h13v66h-13z"/><path d="M227 46h14l13 32 12-32h14l-23 56c-4 10-10 14-19 14-4 0-8-1-11-3l4-11c2 1 4 2 7 2 3 0 6-2 8-6l1-3z"/><path d="M293 33h13v13h15v11h-15v20c0 5 2 7 6 7 3 0 6-1 8-2v11c-3 2-7 3-12 3-10 0-15-5-15-16V57h-9V46h9z"/><path fill-rule="evenodd" d="M350 45c15 0 26 11 26 26s-11 25-26 25-26-10-26-25 11-26 26-26zm0 12c-8 0-13 6-13 14s5 13 13 13 13-5 13-13-5-14-13-14z"/></g></g>
+<g fill="none" stroke="#FFB52C" stroke-opacity=".10" stroke-width="1">
+  <path d="M516 256 960 34 M566 256 960 59 M616 256 960 84 M666 256 960 109 M716 256 960 134 M766 256 960 159 M816 256 960 184 M866 256 960 209"/>
+  <path d="M470 190 602 256 M514 168 690 256 M558 146 778 256 M602 124 866 256 M646 102 954 256 M690 80 960 215 M734 58 960 171 M778 36 960 127 M822 14 960 83"/>
+</g>
+<g transform="translate(744 128)">
+  <path fill="#EF3944" fill-opacity=".08" stroke="#EF3944" stroke-opacity=".62" stroke-width="1.6" d="M-146 45 0 118 146 45 0 -28Z"/>
+  <path fill="#EF3944" fill-opacity=".13" stroke="#EF3944" stroke-opacity=".75" stroke-width="1.6" d="M-128 24 0 88 128 24 0 -40Z"/>
+  <path fill="#FF8A24" fill-opacity=".15" stroke="#FF8A24" stroke-opacity=".88" stroke-width="1.7" d="M-110 3 0 58 110 3 0 -52Z"/>
+  <path fill="#FF8A24" fill-opacity=".20" stroke="#FF8A24" stroke-width="1.7" d="M-92 -18 0 28 92 -18 0 -64Z"/>
+  <path fill="url(#plane)" fill-opacity=".18" stroke="#FFD34E" stroke-width="2.2" stroke-linejoin="round" d="M-74 -39 0 -2 74 -39 0 -76Z"/>
+  <g fill="none" stroke="#FFD34E" stroke-width="1.7" stroke-linejoin="round" stroke-opacity=".84">
+    <path d="M-58 -39 0 -10 58 -39 0 -68Z"/>
+    <path d="M-42 -39 0 -18 42 -39 0 -60Z"/>
+    <path d="M-26 -39 0 -26 26 -39 0 -52Z"/>
+    <path d="M-10 -39 0 -34 10 -39 0 -44Z"/>
+  </g>
+</g>
+<path d="M0 253H320" stroke="#EF3944" stroke-width="6"/><path d="M320 253H640" stroke="#FF8A24" stroke-width="6"/><path d="M640 253H960" stroke="#FFD34E" stroke-width="6"/>
+</g></svg>
