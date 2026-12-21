@@ -75,3 +75,22 @@ class ExperimentalContracts(unittest.TestCase):
         self.adapter._call.return_value={"items":[{"key":"wall_loops","value":None,"effective":"4"}]}
         self.adapter.run("orca_experimental_read",{"action":"settings_get","target":"part","object":0,"part":0,"keys":["wall_loops"]})
         self.adapter._call.assert_called_once_with("settings_get",{"type":"process","target":"part","object":0,"part":0,"keys":["wall_loops"]})
+
+    def test_native_scoped_write_and_provenance(self):
+        self.adapter._call.side_effect=[{},{"items":[{"key":"wall_loops","value":"5","effective":"5","source":"part"}]}]
+        r=self.adapter.run("orca_experimental_write",{"action":"settings_set","target":"part","object":0,"part":0,"values":{"wall_loops":"5"}})
+        self.assertEqual(r["status"],"verified")
+        self.assertEqual(self.adapter._call.call_args_list[0].args[1],{"type":"process","target":"part","object":0,"part":0,"values":{"wall_loops":"5"}})
+
+    def test_native_scoped_write_rejects_wrong_provenance(self):
+        self.adapter._call.side_effect=[{},{"items":[{"key":"wall_loops","value":"5","effective":"5","source":"global"}]}]
+        with self.assertRaisesRegex(ValueError,"readback mismatch"):
+            self.adapter.run("orca_experimental_write",{"action":"settings_set","target":"object","object":0,"values":{"wall_loops":"5"}})
+
+    def test_native_scoped_reset_and_invalid_indices(self):
+        with self.assertRaises(ValueError):
+            self.adapter.run("orca_experimental_write",{"action":"settings_set","target":"part","object":0,"values":{"wall_loops":"5"}})
+        self.adapter._call.assert_not_called()
+        self.adapter._call.side_effect=[{},{"items":[{"key":"wall_loops","value":None,"effective":"4","source":"global"}]}]
+        r=self.adapter.run("orca_experimental_write",{"action":"settings_set","target":"object","object":0,"values":{"wall_loops":None}})
+        self.assertEqual(r["status"],"verified")

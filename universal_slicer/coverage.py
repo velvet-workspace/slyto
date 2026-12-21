@@ -245,7 +245,7 @@ def experimental_component_inventory(roots):
                         elif action=="preset_list" and isinstance(n.get("items"),list):add("native:preset.list."+category,"read")
                     elif x.get("tool")=="write" and r.get("status")=="verified" and isinstance(n.get("readback"),dict):
                         if action=="settings_set":
-                            for direction in ("read","control"):items(n["readback"],"process",direction,set(a.get("values",{})))
+                            for direction in ("read","control"):items(n["readback"],a["target"] if a.get("target") in {"object","part"} else "process",direction,set(a.get("values",{})))
                         elif action in {"object_rename","plate_rename","plate_lock"}:
                             key={"object_rename":"native:object.name","plate_rename":"native:plate.name","plate_lock":"native:plate.locked"}[action]
                             for direction in ("read","control"):add(key,direction)

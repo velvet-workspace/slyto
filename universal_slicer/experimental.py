@@ -18,8 +18,8 @@ DEFINITIONS = [
             "plate":{"type":"integer","minimum":0},"object":{"type":"integer","minimum":0},"target":{"enum":["global","object","part"]},"part":{"type":"integer","minimum":0}},["action"]),
     schema("orca_experimental_write","Import a workspace model or change process settings on the isolated live experimental Orca instance.",
            {"action":{"enum":sorted(WRITE)},"paths":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"string"}},
-            "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean"]}},
-            "object":{"type":"integer","minimum":0},"plate":{"type":"integer","minimum":0},"name":{"type":"string","minLength":1,"maxLength":128},"locked":{"type":"boolean"}},["action"]),
+            "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean","null"]}},
+            "object":{"type":"integer","minimum":0},"target":{"enum":["global","object","part"]},"part":{"type":"integer","minimum":0},"plate":{"type":"integer","minimum":0},"name":{"type":"string","minLength":1,"maxLength":128},"locked":{"type":"boolean"}},["action"]),
     schema("orca_experimental_slice","Slice the selected active plate, obtain native estimates, and export fresh G-code. Never sends to a printer.",
            {"output":{"type":"string"}},["output"]),
 ]
@@ -158,12 +158,21 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
                 data=self._call(action,{"paths":[str(p) for p in paths]})
                 if data.get("added")!=len(paths) or before!=[digest(p) for p in paths]:
                     raise ValueError("Import could not be verified")
-            elif action=="settings_set" and set(a)=={"action","values"}:
+            elif action=="settings_set" and set(a)<={"action","values","target","object","part"}:
                 values=a["values"]
-                data=self._call(action,{"type":"process","values":values})
-                read=self._call("settings_get",{"type":"process","keys":list(values)})
-                found={x["key"]:x["value"] for x in read["items"]}
-                if any(str(found.get(k))!=str(v) for k,v in values.items()): raise ValueError("Native setting readback mismatch")
+                if any(_EXCLUDED.search(k) for k in values):raise ValueError("Sensitive setting keys excluded")
+                scope=self._scope(a)
+                if not scope and any(v is None for v in values.values()):raise ValueError("Global reset not enabled")
+                data=self._call(action,{"type":"process","values":values,**scope})
+                read=self._call("settings_get",{"type":"process","keys":list(values),**scope})
+                found={x["key"]:x for x in read["items"]}
+                def same(k,v):
+                    if k not in found:return False
+                    row=found[k]
+                    if v is None:return row.get("value") is None and row.get("source")!=scope.get("target")
+                    if row.get("value") is None or str(row["value"])!=str(v):return False
+                    return not scope or (row.get("source")==scope["target"] and str(row.get("effective"))==str(v))
+                if not all(same(k,v) for k,v in values.items()):raise ValueError("Native setting readback mismatch")
                 data={"change":data,"readback":read}
             elif action=="object_rename" and set(a)=={"action","object","name"}:
                 data=self._call(action,{"object":a["object"],"name":a["name"],"silent":True})
