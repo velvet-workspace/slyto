@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a34 - Stable slicer native Process controls
+
+- Expanded all eight stable native slicer Process routes; existing profile writers, exact native saved readback and preserved original profiles. Delta {'anycubic-slicer-next-d78a4852': 15, 'bambu-studio-7d83e0b3': 21, 'elegooslicer-d1ef30cb': 15, 'flash-studio-desktop-f485f4ba': 54, 'orcaslicer-d15e9367': 19, 'prusaslicer-5bb7965b': 12, 'qidi-studio-49ac3160': 19, 'snapmaker-orca-51a51e71': 69, 'orca-official-experimental:02.08.01.55': 0}, aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2423}. No physical print. Experimental Orca unchanged. Public roadmap/README managed separately by PR #38.
+
 ## 0.3.0a33 - Native global and Prusa Process controls
 
 - Native global Orca Process controls and Prusa 2.9.8 saved profile writer reuse. Verified actual value change and restoration / native save-reopen; delta {'anycubic-slicer-next-d78a4852': 0, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 0, 'flash-studio-desktop-f485f4ba': 0, 'orcaslicer-d15e9367': 0, 'prusaslicer-5bb7965b': 4, 'qidi-studio-49ac3160': 0, 'snapmaker-orca-51a51e71': 0, 'orca-official-experimental:02.08.01.55': 98}, aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2199}. No physical print.
