@@ -61,7 +61,7 @@ Snapshot of exact-version local receipts. Percentages are of implemented stock o
 | OrcaSlicer | 2.4.2 | 16/57 (28.1%) | 7 / 9 | — | — | — |
 | OrcaSlicer | 2.5.2 | 39/57 (68.4%) | 24 / 15 | 948 | 651 | 156 |
 | PrusaSlicer | 2.9.7 | 17/57 (29.8%) | 6 / 11 | 545 | 217 | 0 |
-| QIDI Studio | 02.07.01.57 | 18/57 (31.6%) | 7 / 11 | — | — | — |
+| QIDI Studio | 02.07.01.57 | 20/57 (35.1%) | 9 / 11 | runtime 179 | 179 | 86 |
 | QIDI Studio | 02.07.02.73 | 21/57 (36.8%) | 8 / 13 | 692 | 493 | 85 |
 | Snapmaker Orca | 2.4.2 | 28/57 (49.1%) | 17 / 11 | 753 | 517 | 154 |
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a7 â€” Dagu native coverage increment
+
+- Native saved-project write/readback: 86 additional verified setting keys across exact installed versions, with failures retained separately.
+- Regenerated aggregate README coverage from the deployed MCP. No physical printer dispatch.
+
 ## 0.3.0a6 - Exact runtime setting coverage
 
 - Count proven native profile keys even when no pinned upstream schema exists; label these runtime-mapped, never full source inventory.
