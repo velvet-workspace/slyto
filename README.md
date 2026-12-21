@@ -1,8 +1,22 @@
 # Slyto
 
-Local AI control of installed native 3D printing slicers through Model Context Protocol.
+![Slyto logo](assets/slyto-logo.svg)
 
-## Start
+**Your slicers. One AI interface.**
+
+Slyto is a universal local [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that connects AI assistants and agents to installed native 3D-printing slicers. Ask an assistant to inspect a project, adjust supported settings, edit models or plates, run native slicing and retrieve estimates and output files — without manually navigating each slicer's interface for supported operations.
+
+Slyto is an integration layer, not a replacement slicing engine. It uses native slicers and exposes their capabilities through one consistent interface. It is designed for makers, print farms, automation workflows and developers building AI-assisted print preparation.
+
+**Status: Alpha / active development.** Support varies by slicer, version and operation; the verified coverage table below is the source of truth for published counts. Physical print dispatch is not currently verified.
+
+[Releases](https://github.com/velvet-workspace/slyto/releases) · [Changelog](CHANGELOG.md) · [Requirements](docs/DEPENDENCIES.md) · [Use and limitations](docs/USE_AND_SAFETY.md) · [Report an issue](https://github.com/velvet-workspace/slyto/issues)
+
+## How it works
+
+An MCP-compatible AI client connects to Slyto locally. Slyto discovers the installed native slicer, routes a supported operation to the appropriate implementation, and returns the available results. Your existing slicer remains the native source of truth; the connected AI client has its own data-handling configuration.
+
+## Get started
 
 Install the release wheel with Python 3.11+ (`pip install path/to/slyto.whl`), or build from source with `pip install .`. Native slicers are installed separately.
 
@@ -24,9 +38,9 @@ Call `read` with `{"operation":"catalog","arguments":{}}` for the actual availab
 
 Saved-project editing, native slicing, G-code and native print estimates are supported as documented by the runtime registry. Live GUI support is version-specific. A physical print is not part of the default deployment. Optional SliceCraft integration uses `--slicecraft-cli PATH` and is not bundled. Existing integrations can use `--legacy-tools` temporarily.
 
-## Sources and scope
+## Sources, licensing and scope
 
-This standalone distribution contains only the isolated slicer implementation, public-source catalogs and tests, not the development workspace's history or operational evidence. Upstream licenses, pinned revisions and attribution are retained under `universal_slicer/upstream/` and `universal_slicer/plugins/`.
+This standalone distribution contains only the isolated slicer implementation, public-source catalogs and tests, not the development workspace's history or operational evidence. Upstream licenses, pinned revisions and attribution are retained under `universal_slicer/upstream/` and `universal_slicer/plugins/`; see [third-party notices](THIRD_PARTY_NOTICES.md). A project-wide license for original Slyto material has not been granted at this time; third-party licenses remain in effect. See [contributing](CONTRIBUTING.md), [security](SECURITY.md) and [brand assets](docs/BRAND.md).
 
 ## Experimental Orca live adapter (optional)
 
