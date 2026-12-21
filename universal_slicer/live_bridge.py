@@ -79,7 +79,7 @@ $p=Get-Process -Id ([int]$v.pid) -ErrorAction Stop
 """
     process = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
         input=json.dumps({"pid": binding["pid"]}), capture_output=True, text=True,
-        encoding="utf-8", errors="strict", timeout=15, check=True)
+        encoding="utf-8", errors="strict", timeout=15, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     actual = json.loads(process.stdout)
     if (actual["pid"] != binding["pid"] or actual["start_time_utc_ticks"] != binding["start_time_utc_ticks"]
             or actual["path"].casefold() != binding["executable_path"].casefold()

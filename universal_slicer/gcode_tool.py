@@ -592,7 +592,7 @@ def execute_slice(args: argparse.Namespace, *, search_path: str | None = None) -
         plan = build_slice_plan(args, search_path=search_path, converted_input=converted_input)
         slicer_input = Path(plan["conversion"]["slicer_input"])
         existing_gcodes = {path.resolve() for path in output.parent.glob("*.gcode")}
-        result = subprocess.run(plan["command"], check=False, capture_output=True, text=True)
+        result = subprocess.run(plan["command"], check=False, capture_output=True, text=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     plan["returncode"] = result.returncode
     if result.stdout:

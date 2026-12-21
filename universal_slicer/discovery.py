@@ -79,7 +79,7 @@ $rows = foreach ($p in $paths) {
 }
 ConvertTo-Json -InputObject @($rows) -Compress"""
     cp = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
-        input=json.dumps(paths), capture_output=True, text=True, encoding="utf-8", errors="strict", timeout=15, check=True)
+        input=json.dumps(paths), capture_output=True, text=True, encoding="utf-8", errors="strict", timeout=15, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     return {str(_normal(row["path"])).casefold(): row for row in json.loads(cp.stdout or "[]")}
 
 
@@ -195,7 +195,7 @@ def instances(installations: list[dict]) -> list[dict]:
         raise NotImplementedError("Process inspection is not implemented on this platform; absence has not been verified")
     command = "Get-Process | Where-Object { $_.Path } | Select-Object Id,Path,MainWindowTitle | ConvertTo-Json -Compress"
     cp = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", command],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15, check=True)
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15, check=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     rows = json.loads(cp.stdout or "[]")
     if isinstance(rows, dict):
         rows = [rows]
