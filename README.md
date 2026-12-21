@@ -118,12 +118,12 @@ Use the returned schemas to discover slicers (operation `slicers_discover`) and 
 
 ## Documentation
 
-- [Requirements and dependencies](docs/DEPENDENCIES.md) — Python, native slicers, optional components and build requirements.
-- [Advanced reference](docs/ADVANCED.md) — exact-version coverage queries and migration.
-- [Roadmap](docs/ROADMAP.md) · [Release readiness](docs/RELEASE_READINESS.md) — milestone and release status.
-- [Use, limitations and local data](docs/USE_AND_SAFETY.md) — local access, safe preparation and printing limitations.
-- [Changelog](CHANGELOG.md) — release history.
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) — contributions and issue reporting.
+- [Requirements and dependencies](docs/DEPENDENCIES.md): Python, native slicers, optional components and build requirements.
+- [Advanced reference](docs/ADVANCED.md): exact-version coverage queries and migration.
+- [Roadmap](docs/ROADMAP.md) · [Release readiness](docs/RELEASE_READINESS.md): milestone and release status.
+- [Use, limitations and local data](docs/USE_AND_SAFETY.md): local access, safe preparation and printing limitations.
+- [Changelog](CHANGELOG.md): release history.
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md): contributions and issue reporting.
 
 ## Licensing and attribution
 
