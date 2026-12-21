@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a14 - Process settings coverage increment
+
+- Official native Orca MCP Process settings: 60 additional unique verified control identities, with native readback and isolated fixture restoration. Prioritize all left-panel settings and modes; complete source inventory is not yet established. No physical printing.
+
 ## 0.3.0a13 - Correct aggregate coverage publication
 
 - Preserve the existing verified stock coverage from the canonical live MCP and add the official native experimental row: 3,988 exposed, 3,836 read, 1,022 control across exact versions. The alpha.12 isolated workspace snapshot underreported stock evidence; the live implementation retained it. No change to native actions or physical printing.
