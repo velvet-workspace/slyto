@@ -36,8 +36,6 @@ def configure(target,source,output,changes,workspace):
     jsonschema.validate(changes,CHANGES)
     if native._target_mode(target)!="prusa" or target.get("version") not in {"2.9.7","2.9.8"}:
         raise ValueError("Prusa saved profile write requires a qualified version")
-    if target.get("version")=="2.9.8" and not set(changes)<= {"layer_height","perimeters"}:
-        raise ValueError("Prusa 2.9.8 currently qualifies only layer_height and perimeters; other keys need exact-version verification")
     root=Path(workspace).resolve();src=Path(source).resolve(strict=True);out=Path(output).resolve()
     if src.suffix.lower()!=".ini" or out.suffix.lower()!=".ini" or not src.is_file() or src.stat().st_size>16*1024*1024:
         raise ValueError("Expected bounded native INI input and output")

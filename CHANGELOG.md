@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0a17 - Current stable exact-version coverage
+
+- Active inventory selects one newest installed stable release per product; historical versions and receipts remain accessible separately.
+- Exact pinned PrintConfig declarations added for Orca 2.5.4, Prusa 2.9.8 and Snapmaker Orca 2.4.3, with no automatic transfer of proof.
+- Prusa 2.9.8: 172 additionally verified native saved-profile controls. Flash 1.7.25 system preset readback; Snapmaker 2.4.3 offline slicing verified. Orca 2.5.4 native settings reads; unresolved write/slicing limitations remain.
+- No physical printing.
+
 ## 0.3.0a16 - Prusa and Flash Process coverage
 
 - PrusaSlicer 2.9.7: 120 newly verified Process controls on native saved INI copies, with native reopen and unrelated-value preservation.
