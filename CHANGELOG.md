@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a31 - Bambu native vector Process control
+
+- Bambu Studio 02.09.02.65 H2D vector Process setting ['top_solid_infill_flow_ratio'], using exact installed BBL seven-slot preset values and the existing native profile editor. Native before/after readback and input/unrelated settings preserved; aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1891}. No physical printing.
+
 ## 0.3.0a30 - Prusa native Process settings
 
 - Reuse and independently requalify existing PR #25 six exact Prusa 2.9.8 controls: ['extruder_clearance_height', 'extruder_clearance_radius', 'gcode_comments', 'gcode_label_objects', 'gcode_resolution', 'solid_infill_every_layers']. Native saved INI change/reopen, unchanged source and unrelated values. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1890}. No physical printing.

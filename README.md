@@ -50,7 +50,7 @@ Each unique native component is counted once per exact installed slicer version.
 | Slicer | Version | Components exposed | Read verified | Control verified |
 |---|---|---:|---:|---:|
 | Anycubic Slicer Next | 2.0.0.7 | 354 | 347 | 193 |
-| Bambu Studio | 02.09.02.65 | 583 | 544 | 252 |
+| Bambu Studio | 02.09.02.65 | 583 | 544 | 253 |
 | ElegooSlicer | 1.5.3.5 | 435 | 428 | 219 |
 | Flash Studio Desktop | 1.7.25 | 364 | 364 | 159 |
 | OrcaSlicer | 2.5.4 | 651 | 651 | 112 |
