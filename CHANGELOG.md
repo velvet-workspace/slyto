@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a15 - Process settings coverage increment
+
+- Process settings across native Orca and stock exact-version routes: 44 additional unique verified control identities, with native readback on isolated fixtures or project/profile copies. Prioritize all left-panel settings and modes; complete source inventory is not yet established. No physical printing.
+
 ## 0.3.0a14 - Process settings coverage increment
 
 - Official native Orca MCP Process settings: 60 additional unique verified control identities, with native readback and isolated fixture restoration. Prioritize all left-panel settings and modes; complete source inventory is not yet established. No physical printing.
