@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "slyto"
-version = "0.3.0a26"
+version = "0.3.0a27"
 description = "MCP integration for native 3D printing slicers"
 requires-python = ">=3.11"
 dependencies = ["mcp>=1.29", "jsonschema>=4.20", "uvicorn>=0.35", "starlette>=0.47"]
