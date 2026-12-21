@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a18 â€” Dagu native coverage increment
+
+- Native saved-project write/readback: 150 additional verified setting keys across exact installed versions, with failures retained separately.
+- Regenerated aggregate README coverage from the deployed MCP. No physical printer dispatch.
+
 ## 0.3.0a17 - Current stable exact-version coverage
 
 - Active inventory selects one newest installed stable release per product; historical versions and receipts remain accessible separately.
