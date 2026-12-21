@@ -74,7 +74,7 @@ Each unique native component is counted once per exact installed slicer version.
 | Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
 | OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
 | OrcaSlicer | 2.5.2 | 682 | 653 | 184 |
-| OrcaSlicer (official experimental) | 02.08.01.55 | 811 | 809 | 6 |
+| OrcaSlicer (official experimental) | 02.08.01.55 | 811 | 809 | 66 |
 | PrusaSlicer | 2.9.7 | 235 | 228 | 64 |
 | QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
