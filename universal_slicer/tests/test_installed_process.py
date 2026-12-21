@@ -14,3 +14,21 @@ class InstalledProcessTests(unittest.TestCase):
             self.assertEqual(read_installed(target,"b.json")["saved_values"]["layer_height"],"0.3")
             with self.assertRaises(ValueError):read_installed(target,"../a.json")
             with self.assertRaises(ValueError):read_installed({**target,"version":"1.7.23"})
+
+    def test_multi_vendor_exact_selectors_and_prusa_sections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"resources"/"profiles"
+            for vendor,value in (("First","0.2"),("Second","0.3")):
+                p=root/vendor/"process";p.mkdir(parents=True)
+                (p/"same.json").write_text(json.dumps({"type":"process","layer_height":value,"wall_loops":"3","api_key":"never","post_process":"never"}))
+            target={"name":"Snapmaker Orca","version":"2.4.3","installation_root":tmp}
+            result=read_installed(target)
+            self.assertEqual(set(result["saved_values"]),{"layer_height","wall_loops"})
+            self.assertEqual(read_installed(target,"Second/process/same.json")["saved_values"]["layer_height"],"0.3")
+            with self.assertRaises(ValueError):read_installed(target,"same.json")
+            with self.assertRaises(ValueError):read_installed(target,"../First/process/same.json")
+            (root/"prusa.ini").write_text("[print:sample]\nlayer_height=0.25\nperimeters=3\n[filament:sample]\nfilament_diameter=1.75\n")
+            prusa={"name":"PrusaSlicer","version":"2.9.8","installation_root":tmp}
+            result=read_installed(prusa,"prusa.ini#print:sample")
+            self.assertEqual(result["saved_values"],{"layer_height":"0.25","perimeters":"3"})
+            self.assertEqual(result["provenance"]["layer_height"]["path"],"prusa.ini")
