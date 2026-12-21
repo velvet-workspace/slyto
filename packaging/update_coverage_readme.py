@@ -17,7 +17,7 @@ def render(data):
     for row in sorted(data["installations"],key=lambda x:(x["name"],x["version"])):
         c=row["components"]
         lines.append(f'| {row["name"]} | {row["version"]} | {c["exposed"]} | {c["read_verified"]} | {c["control_verified"]} |')
-    lines.extend(["", "Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.", "", "Use read.coverage with view=components and an exact slicer_id for individual component status. Legacy diagnostics remain available for QA.", END])
+    lines.extend(["", "Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.", "", "Use read.coverage with view=components and an exact slicer_id for individual component status. Legacy diagnostics remain available for QA.", END])
     return "\n".join(lines)
 
 

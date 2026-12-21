@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from universal_slicer.service import Service
 from universal_slicer.facade import Facade
-from universal_slicer.coverage import setting_evidence, runtime_setting_keys, component_rows
+from universal_slicer.coverage import setting_evidence, runtime_setting_keys, component_rows, scoped_components
 
 class CoverageTests(unittest.TestCase):
     def test_receipt_roots_and_relocated_original(self):
@@ -80,3 +80,18 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(sum(x["read_verified"] for x in rows),2)
         self.assertEqual(sum(x["control_verified"] for x in rows),2)
         self.assertEqual(len({x["key"] for x in rows}),len(rows))
+
+    def test_scoped_component_identity_and_dedup(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            import hashlib
+            p=Path(tmp)/"p.3mf";p.write_bytes(b"fixture")
+            row={"tool":"project_scoped_configure_copy","result":{"artifact":{"path":str(p),"sha256":hashlib.sha256(p.read_bytes()).hexdigest()},
+                 "requested_effects_verified":True,"source_unchanged":True,"native_reopen_verified":True,
+                 "preserved_unmodified_height_ranges":True,"requested_objects":[{"changes":{"wall_loops":3,"api_key":"x"},"parts":[{"changes":{"wall_loops":2}}],"height_ranges":[{"settings":{"layer_height":0.2}}]}]}}
+            with patch("universal_slicer.coverage.assess",return_value=({"operation_verified":True},None)):
+                found=scoped_components([row,row],Path(tmp))
+                self.assertEqual({x["key"] for x in found},{"setting:object.saved/wall_loops","setting:part.saved/wall_loops","setting:height_range.saved/layer_height"})
+                self.assertTrue(all(x["control_verified"] and not x["read_verified"] for x in found))
+                self.assertEqual(len(component_rows(set(),set(),[],scoped=found)),3)
+                p.write_bytes(b"changed")
+                self.assertEqual(scoped_components([row],Path(tmp)),[])

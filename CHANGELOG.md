@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a9 - Exact scoped component evidence
+
+- Recover object, part, height-range and material settings from retained exact-version, verified native receipts. Recheck saved write artifact hashes and merge aliases. Separate scopes only where independently controlled.
+- Reuse prior verified operations rather than repeat tests; 10 object-level setting components recovered, with additional part/height-range counts in the live component view. No physical printing.
+
 ## 0.3.0a8 - Native component coverage and Prusa profile control
 
 - Three primary metrics per exact slicer: exposed native components, verified read, verified control. Alias and receipt counts excluded. Incomplete inventory is explicit; no false full-slicer percentages.
