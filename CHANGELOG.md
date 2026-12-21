@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a32 - Native source-typed and vector Process controls
+
+- Native multi-preset Process control using existing native profile and official scoped setting writers, verified changed settings and exact source/fixture restoration. New verified control delta by installation: {'anycubic-slicer-next-d78a4852': 9, 'bambu-studio-7d83e0b3': 24, 'elegooslicer-d1ef30cb': 26, 'flash-studio-desktop-f485f4ba': 10, 'orcaslicer-d15e9367': 0, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 0, 'snapmaker-orca-51a51e71': 12, 'orca-official-experimental:02.08.01.55': 125}. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2097}. No physical printing, no new slicing engine.
+
 ## 0.3.0a31 - Bambu native vector Process control
 
 - Bambu Studio 02.09.02.65 H2D vector Process setting ['top_solid_infill_flow_ratio'], using exact installed BBL seven-slot preset values and the existing native profile editor. Native before/after readback and input/unrelated settings preserved; aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1891}. No physical printing.
