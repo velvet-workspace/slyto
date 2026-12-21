@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a30 - Prusa native Process settings
+
+- Reuse and independently requalify existing PR #25 six exact Prusa 2.9.8 controls: ['extruder_clearance_height', 'extruder_clearance_radius', 'gcode_comments', 'gcode_label_objects', 'gcode_resolution', 'solid_infill_every_layers']. Native saved INI change/reopen, unchanged source and unrelated values. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1890}. No physical printing.
+
 ## 0.3.0a29 - Native multipreset Process controls
 
 - Native multi-preset Process control using existing native profile and official scoped setting writers, verified changed settings and exact source/fixture restoration. New verified control delta by installation: {'anycubic-slicer-next-d78a4852': 11, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 42, 'flash-studio-desktop-f485f4ba': 72, 'orcaslicer-d15e9367': 3, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 5, 'snapmaker-orca-51a51e71': 30, 'orca-official-experimental:02.08.01.55': 13}. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1884}. No physical printing, no new slicing engine.
