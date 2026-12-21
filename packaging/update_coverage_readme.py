@@ -10,25 +10,14 @@ END = "<!-- SLYTO-COVERAGE-END -->"
 def render(data):
     if data.get("status") != "ok" or data.get("view") != "summary":
         raise ValueError("Expected a successful coverage summary")
-    lines = [START, "## Verified coverage", "",
-             "Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. Runtime counts are verified native profile keys only, not a complete source inventory. A dash means no source or runtime inventory, not zero settings.",
-             "", "| Slicer | Version | Operations with evidence | Verified / partial | Settings mapped | Values read | Writes verified |",
-             "|---|---|---:|---:|---:|---:|---:|"]
+    lines = [START, "## Component coverage", "",
+             "Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence.", "",
+             "| Slicer | Version | Components exposed | Read verified | Control verified |",
+             "|---|---|---:|---:|---:|"]
     for row in sorted(data["installations"],key=lambda x:(x["name"],x["version"])):
-        o,s=row["operations"],row["settings"]
-        pct=100*o["with_evidence"]/o["total"] if o["total"] else 0
-        runtime=s.get("runtime_mapped",0)
-        mapped=s["mapped"] if s["catalog_available"] else f"runtime {runtime}" if runtime else "—"
-        read=s["read_verified"] if s["catalog_available"] or runtime else "—"
-        write=s["write_verified"] if s["catalog_available"] or runtime else "—"
-        lines.append(f'| {row["name"]} | {row["version"]} | {o["with_evidence"]}/{o["total"]} ({pct:.1f}%) | {o["verified"]} / {o["partial"]} | {mapped} | {read} | {write} |')
-    alpha={}
-    for row in data.get("experimental_history",[]):
-        alpha.setdefault(row["version"],set()).update(row["operations"])
-    lines.extend(["",f'Across installations: {data["distinct_operations_with_evidence"]}/{data["stock_operations"]} implemented stock operations with evidence. {data["official_source_commands"]} official Orca commands mapped from source; not a native verification count.'])
-    for version, names in sorted(alpha.items()):
-        lines.append(f"- Optional experimental Orca {version}: {len(names)} operation families verified in local journals; separate from stock coverage.")
-    lines.extend(["", "No physical printer dispatch is verified. Key-level read/write evidence is conservative and does not imply every value, scope, or dependency works. Live local results may exceed this release snapshot.", END])
+        c=row["components"]
+        lines.append(f'| {row["name"]} | {row["version"]} | {c["exposed"]} | {c["read_verified"]} | {c["control_verified"]} |')
+    lines.extend(["", "Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.", "", "Use read.coverage with view=components and an exact slicer_id for individual component status. Legacy diagnostics remain available for QA.", END])
     return "\n".join(lines)
 
 

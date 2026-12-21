@@ -30,6 +30,7 @@ from .model_edit import assemble_project_copy, edit_recipe_copy, _EDIT_FIELDS, V
 from .native_mesh import inspect_mesh_info, transform_mesh_copy
 from .profile_compat import prepare_snapmaker_cli_profile
 from .profile_edit import inspect_process_profile, configure_process_profile_copy
+from .prusa_profile import configure as configure_prusa_profile, CHANGES as PRUSA_CHANGES
 from .windows_ui import launch_owned, snapshot_owned, close_owned, action_owned, prepare_owned_data
 from .gui_verify import STATE_PROPERTIES, validate_expected, verify_saved_action
 from .live_bridge import submit_live, read_live_result, configure_live, PRESET_CONFIGURATION_PROPERTIES
@@ -209,6 +210,7 @@ UNIVERSAL = [
     {"name": "slicer_select", "description": "Select an exact installation for this MCP session. Use detail=summary to omit individual manifest listings; full preserves them. Never changes another application's GUI.", "inputSchema": schema({"slicer_id": STR, "detail": DISCOVERY_DETAIL}, ["slicer_id"])},
     {"name": "slicer_profile_select", "description": "Select an existing canonical Fabrication profile wrapper for this exact target/session. Reads original profiles and passes them to native CLI; does not edit installed settings or control a printer.", "inputSchema": schema({"slicer_id": TARGET, "profile": STR}, ["profile"])},
     {"name": "slicer_profile_from_oem", "description": "Use the existing SliceCraft resolver for an explicitly chosen installed machine and its declared defaults or explicit process/filament choices; save a task-owned flattened profile copy and select it for local native operations.", "inputSchema": schema({"slicer_id": TARGET, "manifest": STR, "machine": STR, "process": STR, "filaments": {"type": "array", "items": STR, "minItems": 1}}, ["manifest", "machine"])},
+    {"name": "prusa_profile_configure_copy", "description": "Change explicit typed Prusa 2.9.7 settings in an isolated native INI copy; verify saved readback and unrelated settings. Source and output inside workspace.", "inputSchema": schema({"source": STR, "output": STR, "slicer_id": TARGET, "changes": PRUSA_CHANGES}, ["source", "output", "changes"])},
     {"name": "profile_process_inspect", "description": "Inspect the selected resolved process profile through the original slicer's native settings exporter using an explicit probe model. Return existing editable keys, original/effective values and keys that this exact engine does not recognize. Requires a selected profile or an explicit wrapper. Key eligibility is not a claim that every possible edit has been tested.", "inputSchema": schema({"source": STR, "slicer_id": TARGET, "profile": STR}, ["source"])},
     {"name": "profile_process_configure_copy", "description": "Create and select a new process-profile wrapper with explicit changes to existing native process keys. Reuse the current profile loader, typed setting normalization and the original engine's settings exporter. Verify requested values, unchanged other eligible process settings and unchanged source files. Supports the actual eligible keys returned by profile_process_inspect; installed profiles and open projects remain untouched.", "inputSchema": schema({"source": STR, "slicer_id": TARGET, "profile": STR,
         "changes": {"type": "object", "minProperties": 1, "additionalProperties": {"type": ["string", "number", "boolean", "array"], "items": {"type": ["string", "number", "boolean"]}}}}, ["source", "changes"])},
@@ -670,6 +672,9 @@ class Service:
                 if "receipt_sha256" in result:
                     result["ui_receipt_sha256"] = result.pop("receipt_sha256")
             return self._record(name, result, target, "partial" if name == "slicer_gui_action" else "adapter")
+        if name == "prusa_profile_configure_copy":
+            target = self.target(a.get("slicer_id"))
+            return self._record(name, configure_prusa_profile(target, a["source"], a["output"], a["changes"], self.workspace), target)
         if name in {"profile_process_inspect", "profile_process_configure_copy"}:
             target = self.target(a.get("slicer_id"))
             if a.get("profile"):

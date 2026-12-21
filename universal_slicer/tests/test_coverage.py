@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from universal_slicer.service import Service
 from universal_slicer.facade import Facade
-from universal_slicer.coverage import setting_evidence, runtime_setting_keys
+from universal_slicer.coverage import setting_evidence, runtime_setting_keys, component_rows
 
 class CoverageTests(unittest.TestCase):
     def test_receipt_roots_and_relocated_original(self):
@@ -69,3 +69,14 @@ class CoverageTests(unittest.TestCase):
                 ({"operation_verified":True},None),({"operation_verified":True},None),
                 ({"execution_attempted":True},None)]):
             self.assertEqual(runtime_setting_keys(rows,Path(".")),{"a","b"})
+
+    def test_three_component_metrics_deduplicate_aliases_and_keys(self):
+        rows=component_rows({"a","b"},{"b"},[
+            {"name":"project_export_stl","status":"verified"},
+            {"name":"export_stl","status":"partial"},
+            {"name":"rotate_object","status":"failed"},
+            {"name":"tool_registry","status":"verified"}],{"c"})
+        self.assertEqual(len(rows),4)
+        self.assertEqual(sum(x["read_verified"] for x in rows),2)
+        self.assertEqual(sum(x["control_verified"] for x in rows),2)
+        self.assertEqual(len({x["key"] for x in rows}),len(rows))
