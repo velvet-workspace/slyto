@@ -55,7 +55,7 @@ Each unique native component is counted once per exact installed slicer version.
 | Slicer | Version | Components exposed | Read verified | Control verified |
 |---|---|---:|---:|---:|
 | Anycubic Slicer Next | 2.0.0.7 | 280 | 273 | 119 |
-| Bambu Studio | 02.09.02.65 | 566 | 542 | 170 |
+| Bambu Studio | 02.09.02.65 | 581 | 542 | 185 |
 | ElegooSlicer | 1.5.3.5 | 141 | 134 | 80 |
 | Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
 | OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
@@ -63,7 +63,7 @@ Each unique native component is counted once per exact installed slicer version.
 | PrusaSlicer | 2.9.7 | 226 | 219 | 38 |
 | QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
-| Snapmaker Orca | 2.4.2 | 544 | 519 | 177 |
+| Snapmaker Orca | 2.4.2 | 560 | 519 | 193 |
 
 Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.
 

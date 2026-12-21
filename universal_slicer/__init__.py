@@ -1,3 +1,3 @@
 """Universal native slicer capabilities owned by VelvetOS Fabrication."""
 
-__version__ = "0.3.0a9"
+__version__ = "0.3.0a10"
