@@ -101,7 +101,55 @@ COMPONENT_ROUTES = {
     "project.slice.gcode": {"control": ("slice_local",)},
 }
 
-def component_rows(read, write, op_rows, extra_exposed=()):
+def scoped_components(receipts, workspace):
+    """Recover native component identities from already verified exact-target effects."""
+    found={}
+    def add(key, direction):
+        row=found.setdefault(key,{"key":key,"kind":"scoped_setting" if key.startswith("setting:") else "native_function",
+                                  "read_verified":False,"control_verified":False})
+        row[direction+"_verified"]=True
+    def safe(k):
+        return isinstance(k,str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*",k) and not _EXCLUDED.search(k)
+    def settings(prefix,values,direction):
+        if isinstance(values,dict):
+            for k in values:
+                if safe(k):add(prefix+k,direction)
+    def artifact_ok(v):
+        try:
+            a=v["artifact"];p=Path(a["path"])
+            return p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==a["sha256"]
+        except (OSError,ValueError,TypeError,KeyError):return False
+    relevant={"project_scoped_configure_copy","project_filament_configure_copy","project_materials_inspect","project_transform_copy"}
+    for r in receipts:
+        name=r.get("tool")
+        if name not in relevant:continue
+        proof,_=assess(r,workspace,False)
+        if not proof or not proof.get("operation_verified"):continue
+        v=r.get("result",{})
+        if name=="project_materials_inspect":
+            for k,val in (v.get("saved_material_values") or {}).items():
+                if safe(k) and isinstance(val,dict) and val.get("present") is True and val.get("value") is not None:
+                    add("setting:"+k,"read")
+            continue
+        if not v.get("requested_effects_verified") or not artifact_ok(v):continue
+        if name=="project_scoped_configure_copy" and v.get("source_unchanged") and v.get("native_reopen_verified"):
+            for o in v.get("requested_objects",[]):
+                settings("setting:object.saved/",o.get("changes"),"control")
+                for part in o.get("parts",[]):
+                    settings("setting:part.saved/",part.get("changes"),"control")
+                if v.get("preserved_unmodified_height_ranges") is True:
+                    for h in o.get("height_ranges",[]):
+                        settings("setting:height_range.saved/",h.get("settings"),"control")
+        elif name=="project_filament_configure_copy" and v.get("source_unchanged") and v.get("native_reopen_verified"):
+            settings("setting:",v.get("verified_fields"),"control")
+        elif name=="project_transform_copy" and v.get("input_unchanged") and (v.get("requested_effect_check") or {}).get("passed"):
+            ops=v.get("requested_operations",{})
+            if ops.get("scale",1)!=1:add("native:project.object.scale.saved","control")
+            if any(ops.get("rotate_deg",[])):add("native:project.object.rotate.saved","control")
+    return list(found.values())
+
+
+def component_rows(read, write, op_rows, extra_exposed=(), scoped=()):
     """A setting is one native key, not one handler, receipt or alias."""
     rows = [{"key":"setting:"+k, "kind":"setting", "read_verified":k in read,
              "control_verified":k in write}
@@ -114,7 +162,12 @@ def component_rows(read, write, op_rows, extra_exposed=()):
         wr=bool(proven.intersection(directions.get("control",())))
         if rd or wr:
             rows.append({"key":"native:"+key,"kind":"native_function","read_verified":rd,"control_verified":wr})
-    return rows
+    merged={row["key"]:row for row in rows}
+    for row in scoped:
+        old=merged.setdefault(row["key"],dict(row))
+        for field in ("read_verified","control_verified"):
+            old[field]=bool(old[field] or row[field])
+    return list(merged.values())
 
 def experimental_history(roots):
     """Historical alpha workflow journals, separate from stock target receipts."""
@@ -206,7 +259,7 @@ def coverage(service, operations, args):
         if target["name"]=="PrusaSlicer" and target["version"]=="2.9.7" and "prusa_profile_configure_copy" in names:
             from .prusa_profile import PROPERTIES
             extra = set(PROPERTIES) & keys
-        components = component_rows(read,write,rows,extra)
+        components = component_rows(read,write,rows,extra,scoped_components(receipts,service.workspace))
         summary["components"] = {"exposed":len(components),
                                  "read_verified":sum(c["read_verified"] for c in components),
                                  "control_verified":sum(c["control_verified"] for c in components)}
