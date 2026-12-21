@@ -75,7 +75,7 @@ Each unique native component is counted once per exact installed slicer version.
 | ElegooSlicer | 1.5.3.5 | 435 | 428 | 177 |
 | Flash Studio Desktop | 1.7.25 | 363 | 363 | 0 |
 | OrcaSlicer | 2.5.4 | 651 | 651 | 109 |
-| OrcaSlicer (official experimental) | 02.08.01.55 | 1308 | 1306 | 116 |
+| OrcaSlicer (official experimental) | 02.08.01.55 | 1308 | 1306 | 340 |
 | PrusaSlicer | 2.9.8 | 231 | 231 | 174 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 149 |
 | Snapmaker Orca | 2.4.3 | 291 | 290 | 102 |
