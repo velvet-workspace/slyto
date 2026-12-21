@@ -230,7 +230,7 @@ def experimental_component_inventory(roots):
                         category=a.get("category","process")
                         if action=="settings_list" and category in {"process","printer","filament"}:items(n,category,"read")
                         elif action=="settings_get":
-                            scope="object" if a.get("target")=="object" else category
+                            scope=a["target"] if a.get("target") in {"object","part","height_range"} else category
                             items(n,scope,"read",set(a.get("keys",[])))
                         elif action in {"project_get_settings","plate_get_settings"}:items(n,"project" if action=="project_get_settings" else "plate","read",set(a.get("keys",[])))
                         elif action=="object_list" and n.get("plates"):

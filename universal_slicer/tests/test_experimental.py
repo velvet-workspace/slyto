@@ -70,3 +70,8 @@ class ExperimentalContracts(unittest.TestCase):
         self.adapter._call.side_effect=[{},{"items":[{"index":0,"locked":False}]}]
         with self.assertRaisesRegex(ValueError,"readback mismatch"):
             self.adapter.run("orca_experimental_write",{"action":"plate_lock","plate":0,"locked":True})
+
+    def test_native_part_read_requires_exact_scope(self):
+        self.adapter._call.return_value={"items":[{"key":"wall_loops","value":None,"effective":"4"}]}
+        self.adapter.run("orca_experimental_read",{"action":"settings_get","target":"part","object":0,"part":0,"keys":["wall_loops"]})
+        self.adapter._call.assert_called_once_with("settings_get",{"type":"process","target":"part","object":0,"part":0,"keys":["wall_loops"]})

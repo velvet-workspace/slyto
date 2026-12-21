@@ -15,7 +15,7 @@ DEFINITIONS = [
     schema("orca_experimental_read","Read the opt-in live experimental Orca instance; native estimates, not actual printing.",
            {"action":{"enum":sorted(READ)},"keys":{"type":"array","items":{"type":"string"},"maxItems":200},"category":{"enum":["process","printer","filament","object","region"]},
             "detail":{"type":"boolean"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":500},
-            "plate":{"type":"integer","minimum":0},"object":{"type":"integer","minimum":0},"target":{"enum":["global","object"]}},["action"]),
+            "plate":{"type":"integer","minimum":0},"object":{"type":"integer","minimum":0},"target":{"enum":["global","object","part"]},"part":{"type":"integer","minimum":0}},["action"]),
     schema("orca_experimental_write","Import a workspace model or change process settings on the isolated live experimental Orca instance.",
            {"action":{"enum":sorted(WRITE)},"paths":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"string"}},
             "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean"]}},
@@ -99,6 +99,15 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
         if not output and (not p.is_file() or p.suffix.lower() not in {".stl",".3mf",".obj",".drc"}):
             raise ValueError("Native model file required")
         return p
+    @staticmethod
+    def _scope(a):
+        target=a.get("target","global")
+        fields={"global":set(),"object":{"object"},"part":{"object","part"},"height_range":{"object","min_z","max_z"}}
+        if target not in fields:raise ValueError("Unsupported setting target")
+        supplied=set(a)&{"object","part","min_z","max_z"}
+        if supplied!=fields[target]:raise ValueError("Explicit exact native scope coordinates required")
+        if target=="height_range" and not (0<=a["min_z"]<a["max_z"]):raise ValueError("Invalid height range")
+        return {"target":target,**{k:a[k] for k in supplied}} if target!="global" else {}
     def run(self, name, a):
         if self._binding()!=self.identity: raise ValueError("Experimental process identity changed")
         if name=="orca_experimental_read":
@@ -109,14 +118,12 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
                 if not a.get("keys") or any(_EXCLUDED.search(k) for k in a["keys"]):raise ValueError("Explicit nonsensitive setting keys required")
                 return a["keys"]
             if action=="settings_get":
-                require_allowed({"keys","category","target","object"})
+                require_allowed({"keys","category","target","object","part"})
                 category=a.get("category","process")
                 if category not in {"process","printer","filament"}:raise ValueError("Invalid preset category")
-                args={"type":category,"keys":keys()}
-                if a.get("target","global")=="object":
-                    if category!="process" or "object" not in a:raise ValueError("Explicit process object required")
-                    args.update(target="object",object=a["object"])
-                elif "object" in a:raise ValueError("Object requires object target")
+                scope=self._scope(a)
+                if scope and category!="process":raise ValueError("Overrides require process category")
+                args={"type":category,"keys":keys(),**scope}
             elif action=="settings_list":
                 require_allowed({"category","offset","limit"})
                 category=a.get("category","process")

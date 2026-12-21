@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a22 - Reuse native official Orca scope operations
+
+- Reuse official settings_get directly for object and part overrides; explicit indices, effective values and provenance. Scoped writes and height-range remain unqualified; the isolated app reported a pending compatibility dialog. Existing global write is unchanged. Exact official version 02.08.01.55: {'exposed': 1308, 'read_verified': 1306, 'control_verified': 110}; stock coverage unchanged. No physical print.
+
 ## 0.3.0a21 Ã¢â‚¬â€ Dagu native coverage increment
 
 - Native resolved Process profile copy and readback: 174 additional verified setting keys across exact installed versions, with failures retained separately.
