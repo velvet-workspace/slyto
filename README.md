@@ -60,23 +60,28 @@ These are the current integration targets. More slicers and platform combination
 
 ## Development milestones
 
-Slyto is in public alpha. Completed milestones describe demonstrated capabilities, not full parity across every slicer.
+Slyto is in public alpha. Delivered milestones describe demonstrated capabilities, not full parity across every slicer.
 
-| Milestone | Status |
-| --- | --- |
-| Standalone MCP for native slicers | Delivered |
-| Unified interface: `read`, `write`, `slice`, `print` | Delivered; print is status-only |
-| Saved project and profile inspection, editing and native slicing | Delivered for qualified routes |
-| Native time/material estimates and export | Delivered for qualified routes |
-| Exact-version capability discovery and evidence-backed verification | Delivered |
-| Eight native slicer families with verified control routes | Delivered; partial support |
-| Native live settings and scoped object/part/height-range operations | In progress; qualified subset |
-| Complete Process setting coverage | In progress |
-| Broader printer/filament, model, plate, support, modifier, painting and undo/redo control | Planned / expanding |
-| Public release and installation experience | In preparation |
-| Physical print dispatch and job management | Planned; not currently verified |
+### 🟢 Delivered
 
-See the [development roadmap](docs/ROADMAP.md), [release history](CHANGELOG.md) and [public release checklist](docs/RELEASE_READINESS.md).
+- Standalone MCP for native slicers and a unified four-tool interface (physical printing is still status-only).
+- Saved project and profile inspection, editing and native slicing on qualified routes.
+- Native estimates of time and material, plus export on qualified routes.
+- Exact-version capability discovery and evidence-backed verification.
+- Verified native control routes across eight slicer families (partial support).
+
+### 🟠 In progress
+
+- Native live settings and scoped object, part and height-range operations.
+- Full coverage of Process settings across current stable slicers.
+- Public release preparation, including installation and onboarding.
+
+### ⚪ Planned / expanding
+
+- Broader printer and filament settings, model and plate operations, support, modifiers, painting and undo/redo.
+- Physical print dispatch and job management (not currently verified).
+
+[Detailed roadmap](docs/ROADMAP.md) · [Release history](CHANGELOG.md) · [Public release checklist](docs/RELEASE_READINESS.md)
 
 ## Get started
 
