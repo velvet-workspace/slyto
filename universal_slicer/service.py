@@ -320,6 +320,9 @@ class Service:
                 "additionalProperties": True}
             item["annotations"] = {"readOnlyHint": item["name"] in {"slicers_discover", "slicer_capabilities", "slicer_instances", "slicer_gui_snapshot", "project_live_inspect", "profile_process_inspect", "project_inspect", "project_paint_inspect", "project_materials_inspect", "project_inspect_native", "mesh_inspect_native", "project_read_state", "project_compare", "tool_registry", "get_server_info", "get_scene_info", "get_object_info", "get_config_values", "list_instances"} | PROVIDER_READ,
                                    "destructiveHint": False, "openWorldHint": False}
+        if getattr(self, "experimental", None):
+            from .experimental import DEFINITIONS
+            result.extend(copy.deepcopy(DEFINITIONS))
         return result
 
     def discover(self):
@@ -508,6 +511,8 @@ class Service:
 
     def call(self, name, arguments):
         with self.lock:
+            if name.startswith("orca_experimental_") and getattr(self, "experimental", None):
+                return self.experimental.run(name, arguments)
             return self._call(name, arguments)
 
     def _call(self, name, a):
