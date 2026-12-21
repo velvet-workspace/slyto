@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a26 - Native height range Process controls
+
+- Native height range creation, settings reads and scoped writes with explicit coordinates and inherited reset; verified {'range_read': 184, 'range_control': 3, 'range_lifecycle': 1}, {'exposed': 1493, 'read_verified': 1491, 'control_verified': 344}. Range removed after isolated QA. No physical print.
+
 ## 0.3.0a25 - Native scoped Process batches
 
 - Expanded native Orca scoped numeric Process control via live Slyto, verified change and restored inherited values in QA; new 224, qualified {'object': 143, 'part': 81}, {'exposed': 1308, 'read_verified': 1306, 'control_verified': 340}. No physical print.

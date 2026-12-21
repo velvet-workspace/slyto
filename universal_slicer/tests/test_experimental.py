@@ -94,3 +94,22 @@ class ExperimentalContracts(unittest.TestCase):
         self.adapter._call.side_effect=[{},{"items":[{"key":"wall_loops","value":None,"effective":"4","source":"global"}]}]
         r=self.adapter.run("orca_experimental_write",{"action":"settings_set","target":"object","object":0,"values":{"wall_loops":None}})
         self.assertEqual(r["status"],"verified")
+
+    def test_native_range_scope_and_provenance(self):
+        scope={"target":"height_range","object":0,"min_z":5,"max_z":10}
+        self.adapter._call.side_effect=[{},{"items":[{"key":"wall_loops","value":"5","effective":"5","source":"height_range"}]}]
+        r=self.adapter.run("orca_experimental_write",{"action":"settings_set","values":{"wall_loops":"5"},**scope})
+        self.assertEqual(r["status"],"verified")
+        self.assertEqual(self.adapter._call.call_args_list[0].args[1],{"type":"process","values":{"wall_loops":"5"},**scope})
+
+    def test_native_range_set_requires_exact_readback(self):
+        ranges=[{"min_z":5,"max_z":10}]
+        self.adapter._call.side_effect=[{},{"plates":[{"objects":[{"index":0,"layer_config_ranges":ranges}]}]}]
+        r=self.adapter.run("orca_experimental_write",{"action":"object_set_height_ranges","object":0,"ranges":ranges})
+        self.assertEqual(r["status"],"verified")
+        self.assertEqual(self.adapter._call.call_args_list[0].args[1],{"object":0,"ranges":ranges})
+
+    def test_native_range_set_rejects_overlaps(self):
+        with self.assertRaises(ValueError):
+            self.adapter.run("orca_experimental_write",{"action":"object_set_height_ranges","object":0,"ranges":[{"min_z":5,"max_z":10},{"min_z":9,"max_z":11}]})
+        self.adapter._call.assert_not_called()
