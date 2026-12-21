@@ -67,8 +67,17 @@ def main(argv=None):
     parser.add_argument("--discovery-root", action="append", default=[])
     parser.add_argument("--call", help="Use the same registry/service without stdio MCP")
     parser.add_argument("--input-file", help="JSON arguments for --call; '-' reads stdin")
+    parser.add_argument("--orca-experimental-datadir")
+    parser.add_argument("--orca-experimental-binary")
+    parser.add_argument("--orca-experimental-sha256")
     args = parser.parse_args(argv)
     service = Service(args.workspace, args.slicecraft_cli, args.discovery_root)
+    experimental = (args.orca_experimental_datadir, args.orca_experimental_binary, args.orca_experimental_sha256)
+    if any(experimental):
+        if not all(experimental):
+            parser.error("Experimental Orca requires data directory, binary and SHA256 pin")
+        from .experimental import Experimental
+        service.experimental = Experimental(*experimental, service.workspace)
     if args.call:
         payload = json.loads(sys.stdin.read() if args.input_file == "-" else open(args.input_file, encoding="utf-8").read()) if args.input_file else {}
         definition = next((t for t in service.tools() if t["name"] == args.call), None)
