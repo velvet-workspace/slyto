@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a23 - Headless Windows runtime
+
+- Prevent console windows from native subprocesses, discovery, live bridge, gcode slicing and UI automation helpers without disabling slicer GUIs.
+- Add a file-logged HTTP-only headless launcher for interactive Windows scheduled tasks.
+
 ## 0.3.0a22 - Reuse native official Orca scope operations
 
 - Reuse official settings_get directly for object and part overrides; explicit indices, effective values and provenance. Scoped writes and height-range remain unqualified; the isolated app reported a pending compatibility dialog. Existing global write is unchanged. Exact official version 02.08.01.55: {'exposed': 1308, 'read_verified': 1306, 'control_verified': 110}; stock coverage unchanged. No physical print.

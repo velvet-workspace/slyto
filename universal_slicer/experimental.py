@@ -54,7 +54,7 @@ if(-not ($l | Where-Object {$_.OwningProcess -eq $v.pid -and $_.LocalAddress -eq
 if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener'}
 @{pid=$p.Id;path=$p.Path;start=$p.StartTime.ToUniversalTime().Ticks;session=$p.SessionId}|ConvertTo-Json -Compress
 """
-        proc=subprocess.run(["powershell","-NoProfile","-NonInteractive","-Command",script],input=json.dumps({"pid":pid,"port":port}),text=True,encoding="utf-8",capture_output=True,check=True,timeout=15)
+        proc=subprocess.run(["powershell","-NoProfile","-NonInteractive","-Command",script],input=json.dumps({"pid":pid,"port":port}),text=True,encoding="utf-8",capture_output=True,check=True,timeout=15,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         process=json.loads(proc.stdout)
         if pathlib.Path(process["path"]).resolve()!=self.binary or process["session"]<1:
             raise ValueError("Experimental live process mismatch")

@@ -356,7 +356,7 @@ def _run(request: dict[str, Any]) -> dict[str, Any]:
     stdout_path, stderr_path = directory / "controller.stdout.log", directory / "controller.stderr.log"
     with stdout_path.open("wb") as stdout, stderr_path.open("wb") as stderr:
         try:
-            completed = subprocess.run(command, stdout=stdout, stderr=stderr, timeout=110, check=False)
+            completed = subprocess.run(command, stdout=stdout, stderr=stderr, timeout=110, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except subprocess.TimeoutExpired as exc:
             raise WindowsUiError(f"Controller timed out; inspect the actual state and receipt directory: {directory}") from exc
     controller_path, receipt_path = directory / "controller.json", directory / "receipt.json"
