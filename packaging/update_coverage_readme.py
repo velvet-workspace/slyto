@@ -1,4 +1,4 @@
-"""Regenerate the public aggregate coverage table from a local summary JSON."""
+"""Regenerate the technical coverage snapshot from a local summary JSON."""
 import argparse
 import json
 from pathlib import Path
@@ -26,16 +26,23 @@ def render(data):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("snapshot",type=Path)
-    p.add_argument("--readme",type=Path,default=Path(__file__).resolve().parents[1]/"README.md")
+    root = Path(__file__).resolve().parents[1]
+    report = root / "docs" / "COMPONENT_COVERAGE.md"
+    p.add_argument("--output", "--readme", dest="output", type=Path, default=report,
+                   help="Technical report destination; legacy --readme retained")
     args=p.parse_args()
     table=render(json.loads(args.snapshot.read_text(encoding="utf-8-sig")))
-    text=args.readme.read_text(encoding="utf-8")
+    output = args.output
+    # Preserve existing release callers without reinserting counts into product README.
+    if output.resolve() == (root / "README.md").resolve():
+        output = report
+    text=output.read_text(encoding="utf-8")
     if START in text and END in text:
         a,b=text.index(START),text.index(END)+len(END)
         text=text[:a]+table+text[b:]
     else:
         text=text.rstrip()+"\n\n"+table+"\n"
-    args.readme.write_text(text,encoding="utf-8")
+    output.write_text(text,encoding="utf-8")
 
 
 if __name__=="__main__":
