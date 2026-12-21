@@ -24,7 +24,7 @@ Slyto is not another slicing engine. It is an integration layer that works with 
 
 ## How it works
 
-<img src="assets/slyto-workflow.svg" alt="AI client exchanges requests and results with Slyto, which routes supported operations to native slicers." width="960">
+<img src="assets/slyto-workflow-compact.svg" alt="AI client exchanges requests and results with Slyto, which routes supported operations to native slicers." width="960">
 
 Your MCP-compatible AI client sends requests to the local Slyto server. Slyto discovers the installed slicer, routes supported operations to its native implementation, and returns available results.
 
