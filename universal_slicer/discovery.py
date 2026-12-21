@@ -115,6 +115,7 @@ def discover(provider: SliceCraft, roots: list[str] | None = None) -> dict:
             candidates.setdefault(str(p).casefold(), {}).update({
                 "version": entry.get("DisplayVersion"), "name": entry.get("DisplayName"), "version_source": "windows_uninstall_registry"})
     standard = [Path(x) for x in (roots or [])]
+    explicit = {p.resolve() for p in standard}
     if os.name == "nt":
         standard += [Path(os.environ.get("ProgramFiles", r"C:\Program Files")),
                      Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")),
@@ -125,7 +126,7 @@ def discover(provider: SliceCraft, roots: list[str] | None = None) -> dict:
     for parent in standard:
         if not parent.is_dir():
             continue
-        if APP_PATTERN.search(parent.name):
+        if APP_PATTERN.search(parent.name) or (parent.resolve() in explicit and any((parent / name).is_file() for name in EXECUTABLES)):
             parents.add(parent.resolve())
         for child in parent.iterdir():
             if child.is_dir() and APP_PATTERN.search(child.name):

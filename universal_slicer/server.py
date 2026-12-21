@@ -6,6 +6,8 @@ import asyncio
 import inspect
 import json
 import sys
+from pathlib import Path
+from contextlib import asynccontextmanager
 
 import jsonschema
 from mcp import types
@@ -14,9 +16,11 @@ from mcp.server.stdio import stdio_server
 
 from . import __version__
 from .service import Service
+from .facade import Facade
 
 
-def build_server(service):
+def build_server(service, legacy=False):
+    service = service if legacy else Facade(service)
     definitions = service.tools()
     by_name = {t["name"]: t for t in definitions}
 
@@ -45,24 +49,49 @@ def build_server(service):
         async def on_call_tool(context, params):
             return await tool_call(params.name, params.arguments or {})
 
-        server = Server("velvetos-universal-slicer", version=__version__, on_list_tools=on_list_tools,
+        server = Server("slyto", version=__version__, on_list_tools=on_list_tools,
                         on_call_tool=on_call_tool, get_tool_input_schema=lambda name: by_name.get(name, {}).get("inputSchema"))
     else:
-        server = Server("velvetos-universal-slicer", version=__version__)
+        server = Server("slyto", version=__version__)
         server.list_tools()(tools_list)
         server.call_tool()(tool_call)
     return server
 
 
-async def serve(service):
-    server = build_server(service)
+async def serve(service, legacy=False):
+    server = build_server(service, legacy)
     async with stdio_server() as streams:
         await server.run(*streams, server.create_initialization_options())
 
 
+
+def serve_http(service, port, legacy=False):
+    """Native local MCP Streamable HTTP transport, never binds outside loopback."""
+    from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+    from mcp.server.transport_security import TransportSecuritySettings
+    from starlette.applications import Starlette
+    from starlette.routing import Route
+    import uvicorn
+    manager = StreamableHTTPSessionManager(
+        app=build_server(service, legacy), json_response=True,
+        security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,
+            allowed_hosts=["127.0.0.1:*", "localhost:*"], allowed_origins=[]))
+    class Endpoint:
+        async def __call__(self, scope, receive, send):
+            await manager.handle_request(scope, receive, send)
+    @asynccontextmanager
+    async def lifespan(app):
+        async with manager.run():
+            yield
+    app = Starlette(routes=[Route("/mcp", endpoint=Endpoint(), methods=["GET","POST","DELETE"])], lifespan=lifespan)
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--workspace", required=True)
+    parser.add_argument("--workspace", default=str(Path.home() / "Slyto" / "jobs"))
+    parser.add_argument("--http", type=int, metavar="PORT", help="Serve native local MCP on 127.0.0.1:PORT/mcp")
+    parser.add_argument("--legacy-tools", action="store_true", help="Expose individual legacy tool names instead of four public tools")
     parser.add_argument("--slicecraft-cli")
     parser.add_argument("--discovery-root", action="append", default=[])
     parser.add_argument("--call", help="Use the same registry/service without stdio MCP")
@@ -71,6 +100,10 @@ def main(argv=None):
     parser.add_argument("--orca-experimental-binary")
     parser.add_argument("--orca-experimental-sha256")
     args = parser.parse_args(argv)
+    if args.http is not None and not 1024 <= args.http <= 65535:
+        parser.error("HTTP port must be 1024–65535")
+    if args.http is not None and args.call:
+        parser.error("--http and --call are mutually exclusive")
     service = Service(args.workspace, args.slicecraft_cli, args.discovery_root)
     experimental = (args.orca_experimental_datadir, args.orca_experimental_binary, args.orca_experimental_sha256)
     if any(experimental):
@@ -79,6 +112,7 @@ def main(argv=None):
         from .experimental import Experimental
         service.experimental = Experimental(*experimental, service.workspace)
     if args.call:
+        service = service if args.legacy_tools else Facade(service)
         payload = json.loads(sys.stdin.read() if args.input_file == "-" else open(args.input_file, encoding="utf-8").read()) if args.input_file else {}
         definition = next((t for t in service.tools() if t["name"] == args.call), None)
         if not definition:
@@ -88,8 +122,10 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if result.get("status") not in {"ok", "verified", "planned", "pending", "dispatched"}:
             raise SystemExit(2)
+    elif args.http is not None:
+        serve_http(service, args.http, args.legacy_tools)
     else:
-        asyncio.run(serve(service))
+        asyncio.run(serve(service, args.legacy_tools))
 
 
 if __name__ == "__main__":
