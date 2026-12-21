@@ -7,8 +7,9 @@ import hashlib
 import configparser
 import json
 import jsonschema
+import re
 
-from .source_settings import CATALOG_PATH, _safe_serialized_value
+from .source_settings import CATALOG_PATH, _safe_serialized_value, _EXCLUDED
 from .generate_matrix import assess
 
 QUERY_SCHEMA = {"type":"object","properties":{
@@ -61,6 +62,23 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
         elif proof.get("execution_attempted"):
             failed.update(v.get("requested_changes", {}))
     return reads & keys, writes & keys, failed & keys
+
+
+def runtime_setting_keys(receipts, workspace):
+    """Only verified native profile keys; never claim full source inventory."""
+    rows = [r for r in receipts if r.get("tool") in
+            {"profile_process_inspect", "profile_process_configure_copy"}]
+    keys = set()
+    for row in rows:
+        result = row.get("result", {})
+        for field in ("effective_values", "requested_changes", "applied_settings"):
+            values = result.get(field, {})
+            if isinstance(values, dict):
+                keys.update(k for k in values if isinstance(k, str)
+                            and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", k)
+                            and not _EXCLUDED.search(k))
+    reads, writes, _ = setting_evidence(rows, keys, workspace)
+    return reads | writes
 
 
 def experimental_history(roots):
@@ -139,18 +157,21 @@ def coverage(service, operations, args):
         entry=next((x for x in sources.values() if (x["name"],x["version"])==(target["name"],target["version"])),None)
         keys=set(entry["settings"]) if entry else set()
         receipts=[r for r in service.receipts if (r.get("slicer_id"),r.get("version"))==(target["id"],target["version"])]
+        if entry is None:
+            keys=runtime_setting_keys(receipts,service.workspace)
         read,write,failed=setting_evidence(receipts,keys,service.workspace,entry["settings"] if entry else None)
         summary={"slicer_id":target["id"],"name":target["name"],"version":target["version"],
                  "operations":{"total":len(rows),**{k:counts[k] for k in ("verified","partial","failed","mapped")},
                                "with_evidence":counts["verified"]+counts["partial"]},
                  "settings":{"catalog_available":entry is not None,"mapped":len(keys) if entry else None,
+                             "runtime_mapped":len(keys) if entry is None else None,
                              "read_verified":len(read),"write_verified":len(write),"write_failed":len(failed),
                              "excluded":entry["excluded_key_count"] if entry else None}}
         summaries.append(summary)
         if view=="operations":
             return {"status":"ok","view":view,"target":summary,**page(rows)}
         if view=="settings":
-            settings=[{"key":k,"read":"verified" if k in read else "mapped",
+            settings=[{"key":k,"mapping":"source" if entry else "runtime","read":"verified" if k in read else "mapped",
                        "write":"partial" if k in write and k in failed else "verified" if k in write else "failed" if k in failed else "mapped"} for k in sorted(keys)]
             return {"status":"ok","view":view,"target":summary,**page(settings)}
     if args.get("slicer_id") and not summaries:
@@ -160,5 +181,5 @@ def coverage(service, operations, args):
             "receipt_count":len(service.receipts),"receipt_issues":service.receipt_issues,
             "official_source_commands":len(official["commands"]),
             "installations":summaries,"experimental_history":experimental_history([service.workspace]+service.evidence_roots),
-            "limitations":["Unknown versions cannot inherit proof. Settings counts are conservative, process and saved-export scope only; not all values or GUI scopes.",
+            "limitations":["Unknown versions cannot inherit proof. Settings counts are conservative, process and saved-export scope only; runtime mapping is not a full source inventory; not all values or GUI scopes.",
                            "Physical printing unavailable. Noncallable/unmapped vendor functions are not included in the implemented-operation denominator."]}

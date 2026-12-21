@@ -5,7 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 from universal_slicer.service import Service
 from universal_slicer.facade import Facade
-from universal_slicer.coverage import setting_evidence
+from universal_slicer.coverage import setting_evidence, runtime_setting_keys
 
 class CoverageTests(unittest.TestCase):
     def test_receipt_roots_and_relocated_original(self):
@@ -58,3 +58,14 @@ class CoverageTests(unittest.TestCase):
                 self.assertEqual(setting_evidence([row],{"a"},Path(tmp),{"a":[]})[0],{"a"})
                 path.write_text('{"a":2}')
                 self.assertEqual(setting_evidence([row],{"a"},Path(tmp),{"a":[]})[0],set())
+
+    def test_runtime_keys_require_proof_and_exclude_sensitive_names(self):
+        rows=[{"tool":"profile_process_inspect","result":{"effective_values":{"a":1,"api_key":"secret","bad key":1}}},
+              {"tool":"profile_process_configure_copy","result":{"requested_changes":{"b":2,"c":3},
+               "applied_settings":{"b":2},"requested_effects_verified":True}},
+              {"tool":"profile_process_inspect","result":{"effective_values":{"d":1}}},
+              {"tool":"get_config_values","result":{"values":{"source_only":1}}}]
+        with patch("universal_slicer.coverage.assess",side_effect=[
+                ({"operation_verified":True},None),({"operation_verified":True},None),
+                ({"execution_attempted":True},None)]):
+            self.assertEqual(runtime_setting_keys(rows,Path(".")),{"a","b"})

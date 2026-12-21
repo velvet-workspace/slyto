@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a6 - Exact runtime setting coverage
+
+- Count proven native profile keys even when no pinned upstream schema exists; label these runtime-mapped, never full source inventory.
+- Reject unproven and sensitive key names; preserve source-mapped counts and exact installation/version isolation.
+- Regenerate README: 726 verified setting/installation write pairs. No physical printing.
+
 ## 0.3.0a5 â€” Dagu native coverage increment
 
 - Native saved-project write/readback: 85 additional verified setting keys across exact installed versions, with failures retained separately.

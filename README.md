@@ -50,13 +50,13 @@ To regenerate the table before a release, save the local `read.coverage` summary
 <!-- SLYTO-COVERAGE-START -->
 ## Verified coverage
 
-Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. A dash means no exact source settings catalog, not zero settings.
+Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. Runtime counts are verified native profile keys only, not a complete source inventory. A dash means no source or runtime inventory, not zero settings.
 
 | Slicer | Version | Operations with evidence | Verified / partial | Settings mapped | Values read | Writes verified |
 |---|---|---:|---:|---:|---:|---:|
-| Anycubic Slicer Next | 2.0.0.7 | 20/57 (35.1%) | 8 / 12 | — | — | — |
+| Anycubic Slicer Next | 2.0.0.7 | 20/57 (35.1%) | 8 / 12 | runtime 271 | 271 | 112 |
 | Bambu Studio | 02.09.02.65 | 18/57 (31.6%) | 13 / 5 | 749 | 540 | 146 |
-| ElegooSlicer | 1.5.3.5 | 20/57 (35.1%) | 9 / 11 | — | — | — |
+| ElegooSlicer | 1.5.3.5 | 20/57 (35.1%) | 9 / 11 | runtime 132 | 132 | 73 |
 | Flash Studio Desktop | 1.7.24 | 0/57 (0.0%) | 0 / 0 | — | — | — |
 | OrcaSlicer | 2.4.2 | 16/57 (28.1%) | 7 / 9 | — | — | — |
 | OrcaSlicer | 2.5.2 | 39/57 (68.4%) | 24 / 15 | 948 | 651 | 156 |

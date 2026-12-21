@@ -11,15 +11,16 @@ def render(data):
     if data.get("status") != "ok" or data.get("view") != "summary":
         raise ValueError("Expected a successful coverage summary")
     lines = [START, "## Verified coverage", "",
-             "Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. A dash means no exact source settings catalog, not zero settings.",
+             "Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. Runtime counts are verified native profile keys only, not a complete source inventory. A dash means no source or runtime inventory, not zero settings.",
              "", "| Slicer | Version | Operations with evidence | Verified / partial | Settings mapped | Values read | Writes verified |",
              "|---|---|---:|---:|---:|---:|---:|"]
     for row in sorted(data["installations"],key=lambda x:(x["name"],x["version"])):
         o,s=row["operations"],row["settings"]
         pct=100*o["with_evidence"]/o["total"] if o["total"] else 0
-        mapped=s["mapped"] if s["catalog_available"] else "—"
-        read=s["read_verified"] if s["catalog_available"] else "—"
-        write=s["write_verified"] if s["catalog_available"] else "—"
+        runtime=s.get("runtime_mapped",0)
+        mapped=s["mapped"] if s["catalog_available"] else f"runtime {runtime}" if runtime else "—"
+        read=s["read_verified"] if s["catalog_available"] or runtime else "—"
+        write=s["write_verified"] if s["catalog_available"] or runtime else "—"
         lines.append(f'| {row["name"]} | {row["version"]} | {o["with_evidence"]}/{o["total"]} ({pct:.1f}%) | {o["verified"]} / {o["partial"]} | {mapped} | {read} | {write} |')
     alpha={}
     for row in data.get("experimental_history",[]):
