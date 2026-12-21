@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a19 - Installed Process preset discovery
+
+- Read original vendor Process presets across qualified current stable installations, including Prusa print INI sections and Flash vendor presets. Exact profile selectors, per-key file provenance and native saved values; no live effective or control claim.
+- 671 additional unique verified read components through the four-tool MCP. No physical printing.
+
 ## 0.3.0a18 â€” Dagu native coverage increment
 
 - Native saved-project write/readback: 150 additional verified setting keys across exact installed versions, with failures retained separately.
