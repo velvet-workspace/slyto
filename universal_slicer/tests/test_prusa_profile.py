@@ -25,3 +25,14 @@ class PrusaProfileTests(unittest.TestCase):
                 jsonschema.validate(invalid,CHANGES)
         with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
             configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"gcode_comments":True},".")
+
+    def test_prusa298_remaining_safe_process_properties(self):
+        jsonschema.validate({"bottom_fill_pattern":"rectilinear","standby_temperature_delta":-6,
+                             "notes":"Slyto profile note","output_filename_format":"[input_filename_base]_slyto.gcode"},CHANGES)
+        for invalid in ({"bottom_fill_pattern":"arbitrary"},{"standby_temperature_delta":1501},
+                        {"notes":"bad\nperimeters=8"},{"output_filename_format":"../unsafe.gcode"},
+                        {"output_filename_format":"C:/unsafe.gcode"},{"gcode_substitutions":"G28"}):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate(invalid,CHANGES)
+        with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
+            configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"bottom_fill_pattern":"rectilinear"},".")
