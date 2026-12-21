@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a11 - Prusa native settings and coverage identity audit
+
+- Verified 26 additional PrusaSlicer 2.9.7 settings over the Slyto facade with native saved profile reopen and source preservation.
+- Audited deployed MCP component rows for unique IDs and matching read/control counts. Read/control overlap is intentional and not additive.
+- No physical printing.
+
 ## 0.3.0a10 â€” Dagu native coverage increment
 
 - Community-derived scoped native write/readback: 31 additional verified native control components across exact installed versions, with failures retained separately.
