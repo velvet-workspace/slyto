@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a28 - Flash native Process profile controls
+
+- Flash Studio Desktop 1.7.25: reuse existing native CLI and Process profile copy implementation. Verified 87 changed Process keys through the installed engine, preserves original profile/model and unrelated eligible keys; Flash coverage {'exposed': 364, 'read_verified': 364, 'control_verified': 87}. Saved 3MF export remains unsupported (native crash); no GUI or physical printing claim.
+
 ## 0.3.0a27 - Native scoped Process batches
 
 - Expanded native Orca height-range numeric and scoped boolean Process control via live Slyto, verified change and restored inherited values in QA; new 132, qualified {'height_range': 98, 'object': 17, 'part': 17}, {'exposed': 1493, 'read_verified': 1491, 'control_verified': 476}. No physical print.
