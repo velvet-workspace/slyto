@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a3 — native setting verification increment
+
+- Six previously unverified process-setting writes each on OrcaSlicer 2.5.2, Bambu Studio 02.09.02.65 and Snapmaker Orca 2.4.2. Native project copy/reopen and requested readback passed via local four-tool MCP.
+- Updated aggregate README coverage: 105 verified setting writes across the mapped exact versions; no physical printing.
+
 ## 0.3.0a2 — evidence-backed coverage
 
 - Read coverage summary and paginated operation, setting and official Orca source inventories without adding public tools.

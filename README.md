@@ -55,15 +55,15 @@ Snapshot of exact-version local receipts. Percentages are of implemented stock o
 | Slicer | Version | Operations with evidence | Verified / partial | Settings mapped | Values read | Writes verified |
 |---|---|---:|---:|---:|---:|---:|
 | Anycubic Slicer Next | 2.0.0.7 | 18/57 (31.6%) | 6 / 12 | — | — | — |
-| Bambu Studio | 02.09.02.65 | 18/57 (31.6%) | 13 / 5 | 749 | 540 | 11 |
+| Bambu Studio | 02.09.02.65 | 18/57 (31.6%) | 13 / 5 | 749 | 540 | 17 |
 | ElegooSlicer | 1.5.3.5 | 18/57 (31.6%) | 7 / 11 | — | — | — |
 | Flash Studio Desktop | 1.7.24 | 0/57 (0.0%) | 0 / 0 | — | — | — |
 | OrcaSlicer | 2.4.2 | 16/57 (28.1%) | 7 / 9 | — | — | — |
-| OrcaSlicer | 2.5.2 | 39/57 (68.4%) | 24 / 15 | 948 | 651 | 38 |
+| OrcaSlicer | 2.5.2 | 39/57 (68.4%) | 24 / 15 | 948 | 651 | 44 |
 | PrusaSlicer | 2.9.7 | 17/57 (29.8%) | 6 / 11 | 545 | 217 | 0 |
 | QIDI Studio | 02.07.01.57 | 18/57 (31.6%) | 7 / 11 | — | — | — |
 | QIDI Studio | 02.07.02.73 | 19/57 (33.3%) | 6 / 13 | 692 | 490 | 0 |
-| Snapmaker Orca | 2.4.2 | 28/57 (49.1%) | 17 / 11 | 753 | 517 | 38 |
+| Snapmaker Orca | 2.4.2 | 28/57 (49.1%) | 17 / 11 | 753 | 517 | 44 |
 
 Across installations: 41/57 implemented stock operations with evidence. 227 official Orca commands mapped from source; not a native verification count.
 - Optional experimental Orca 02.08.01.55: 3 operation families verified in local journals; separate from stock coverage.
