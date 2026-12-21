@@ -13,3 +13,15 @@ class PrusaProfileTests(unittest.TestCase):
     def test_wrong_version(self):
         with self.assertRaises(ValueError):
             configure({"family":"prusa","version":"2.9.6"},"none.ini","out.ini",{"layer_height":0.2},".")
+
+    def test_prusa298_process_scalars(self):
+        jsonschema.validate({"extruder_clearance_height":21,"extruder_clearance_radius":21,
+                             "gcode_comments":True,"gcode_label_objects":"octoprint",
+                             "gcode_resolution":0.0135,"solid_infill_every_layers":1},CHANGES)
+        for invalid in ({"extruder_clearance_height":-1},{"gcode_comments":"true"},
+                        {"gcode_label_objects":"arbitrary"},{"gcode_resolution":-1},
+                        {"solid_infill_every_layers":1.5}):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate(invalid,CHANGES)
+        with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
+            configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"gcode_comments":True},".")
