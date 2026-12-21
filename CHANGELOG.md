@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0a31 - Bambu native vector Process control
+
+- Bambu Studio 02.09.02.65 H2D vector Process setting ['top_solid_infill_flow_ratio'], using exact installed BBL seven-slot preset values and the existing native profile editor. Native before/after readback and input/unrelated settings preserved; aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1891}. No physical printing.
+
+## 0.3.0a30 - Prusa native Process settings
+
+- Reuse and independently requalify existing PR #25 six exact Prusa 2.9.8 controls: ['extruder_clearance_height', 'extruder_clearance_radius', 'gcode_comments', 'gcode_label_objects', 'gcode_resolution', 'solid_infill_every_layers']. Native saved INI change/reopen, unchanged source and unrelated values. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1890}. No physical printing.
+
+## 0.3.0a29 - Native multipreset Process controls
+
+- Native multi-preset Process control using existing native profile and official scoped setting writers, verified changed settings and exact source/fixture restoration. New verified control delta by installation: {'anycubic-slicer-next-d78a4852': 11, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 42, 'flash-studio-desktop-f485f4ba': 72, 'orcaslicer-d15e9367': 3, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 5, 'snapmaker-orca-51a51e71': 30, 'orca-official-experimental:02.08.01.55': 13}. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1884}. No physical printing, no new slicing engine.
+
+## 0.3.0a28 - Flash native Process profile controls
+
+- Flash Studio Desktop 1.7.25: reuse existing native CLI and Process profile copy implementation. Verified 87 changed Process keys through the installed engine, preserves original profile/model and unrelated eligible keys; Flash coverage {'exposed': 364, 'read_verified': 364, 'control_verified': 87}. Saved 3MF export remains unsupported (native crash); no GUI or physical printing claim.
+
+## 0.3.0a27 - Native scoped Process batches
+
+- Expanded native Orca height-range numeric and scoped boolean Process control via live Slyto, verified change and restored inherited values in QA; new 132, qualified {'height_range': 98, 'object': 17, 'part': 17}, {'exposed': 1493, 'read_verified': 1491, 'control_verified': 476}. No physical print.
+
 ## 0.3.0a26 - Native height range Process controls
 
 - Native height range creation, settings reads and scoped writes with explicit coordinates and inherited reset; verified {'range_read': 184, 'range_control': 3, 'range_lifecycle': 1}, {'exposed': 1493, 'read_verified': 1491, 'control_verified': 344}. Range removed after isolated QA. No physical print.
