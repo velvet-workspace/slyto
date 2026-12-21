@@ -1,0 +1,70 @@
+{
+  "upstream_commit": "f92a7c065c5718b8ef1baac1cd704df2911238f4",
+  "source_path": "sandboxes/orca_inspector_plugin_any.py",
+  "source_sha256": "ec22c34cc348ba7735b21f78a9f57696b11782ddfcf75b68ffb3eb370c8e3d5e",
+  "extracted_lines": [
+    49,
+    474
+  ],
+  "extracted_sha256": "a4a951ce9aad9deedc1a5cc6bb8baab773aa1d43149f7d455fb3981dc8db0011",
+  "license": "../upstream/LICENSE-AGPL-3.0.txt",
+  "changes": "Plugin metadata, bounded local request/response adapter, per-request explicit commands, private setting redaction, native saved-copy readback, and native preset transactions on Orca's own Script worker with UI-callback readback. Inspector builders unchanged.",
+  "runtime_status": "not_yet_installed_or_executed",
+  "preset_transaction_reuse": {
+    "upstream_commit": "f92a7c065c5718b8ef1baac1cd704df2911238f4",
+    "native_calls": [
+      "orca.host.preset.process.begin_update",
+      "orca.host.preset.printer.begin_update",
+      "orca.host.preset.filament.begin_update",
+      "PresetTransaction.set",
+      "PresetTransaction.commit"
+    ],
+    "execution_contract": "Official async Script invocation owns the worker and event loop. UI on_message queues plain arguments with call_soon_threadsafe; the worker invokes native preset transaction APIs; UI callback rereads the managed edited preset and slot mapping. No host pointer is retained across this boundary.",
+    "native_runtime_status": "not_yet_executed; mocked contract tests are not native support evidence",
+    "limits": [
+      "One native category/target per transaction; no preset create/delete or off-tab edits.",
+      "Native unsaved-edit prompts and accepted selection decisions remain authoritative.",
+      "Filament presets are shared across assigned slots; no isolated per-slot override.",
+      "No preset-file save; no active-model geometry setter; no printing.",
+      "Native serialized values are compared exactly after readback; native correction gives effect_unverified."
+    ],
+    "sources": [
+      {
+        "path": "src/slic3r/plugin/host/PluginHostPresets.cpp",
+        "git_blob_sha": "6997e4e6bc08b445161704690d9f35ffc98660a4",
+        "source_sha256": "483b7bc19217bb6dc4bd8b5bddb818f137fb0e3e98f86b5650ebe38ef1dede1b",
+        "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/f92a7c065c5718b8ef1baac1cd704df2911238f4/src/slic3r/plugin/host/PluginHostPresets.cpp"
+      },
+      {
+        "path": "src/slic3r/plugin/host/PluginHostUi.cpp",
+        "git_blob_sha": "3ac050fe97602b7a986583ff32a27464b0ba5d62",
+        "source_sha256": "8a44d04c958137e0180c1f724a7367d152145c202dece8e0a8f7754eb4ebb12f",
+        "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/f92a7c065c5718b8ef1baac1cd704df2911238f4/src/slic3r/plugin/host/PluginHostUi.cpp"
+      },
+      {
+        "path": "src/slic3r/plugin/PluginManager.cpp",
+        "git_blob_sha": "996e36e43eda5f0f30ef19ffe03c84b259548e37",
+        "source_sha256": "9a4e7fba66e8ad025ec521ef42fb1cd0a728d265fe95934a0ec5232176968a0b",
+        "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/f92a7c065c5718b8ef1baac1cd704df2911238f4/src/slic3r/plugin/PluginManager.cpp"
+      },
+      {
+        "path": "docs/HLSD/preset-plugin-api.md",
+        "git_blob_sha": "4cc481eb1238b609c106f80c6da7f9e5df2ff453",
+        "source_sha256": "71d333fe94b6dd5f257ca6675f81ec6b25748a8a94f191072cdcc0e0d8e0ba8b",
+        "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/f92a7c065c5718b8ef1baac1cd704df2911238f4/docs/HLSD/preset-plugin-api.md"
+      },
+      {
+        "path": "docs/HLSD/python-plugin-async-bridge.md",
+        "git_blob_sha": "5d54a6623527b82dbf6d18a8e9ad51c818533ae2",
+        "source_sha256": "395087f9de0a952a1e4e42a447693787ee165ddef55cdff0420b94780c58a651",
+        "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/f92a7c065c5718b8ef1baac1cd704df2911238f4/docs/HLSD/python-plugin-async-bridge.md"
+      },
+      {
+        "path": "sandboxes/orca_preset_transaction_demo.py",
+        "git_blob_sha": "5cdfd801972ebaa1c5378728e46702302305d1c0",
+        "source_sha256": "227d8a96e91f0741701a7f5d4963b583061f767d4512d1c44ca1ad3aed5ff861",
+        "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/f92a7c065c5718b8ef1baac1cd704df2911238f4/sandboxes/orca_preset_transaction_demo.py"
+      }
+    ]
+  }
+}

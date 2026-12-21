@@ -1,0 +1,5135 @@
+{
+  "source": {
+    "repo": "OrcaSlicer/OrcaSlicer",
+    "merge_commit": "04603d6ccdfbe0d5af827092e9c7c65ee98babec",
+    "pr": "https://github.com/OrcaSlicer/OrcaSlicer/pull/17819",
+    "catalogue_url": "https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/04603d6ccdfbe0d5af827092e9c7c65ee98babec/tests/data/command_catalog.json",
+    "legacy_catalogue_ref": "54345988af9bb7a120f53915f0085a6a3ab149a7",
+    "local_candidate_commit": "b6889df7e2dcc2537449e8866685460b6df6e994"
+  },
+  "summary": {
+    "count": 227,
+    "listed": 135,
+    "unlisted": 92,
+    "design": 88,
+    "exact_legacy_name_matches": [
+      "undo",
+      "redo"
+    ],
+    "documented_sweep_suites": 39,
+    "rows_with_existing_related_tool": 53
+  },
+  "limitations": [
+    "The checked-in catalogue is source evidence only, not a capability proof on installed versions.",
+    "Related tools are conceptual overlaps, not equivalent schemas or live GUI parity.",
+    "No upstream implementation or full schema is copied in this research index. Retrieve exact schemas from upstream reference under its license; inspect license before distribution.",
+    "Orca official MCP not present in the examined v2.5.3 source GUI/Mcp path; Bambu/Snapmaker installed-version sources lack this MCP operations layer."
+  ],
+  "implementation_findings": [
+    {
+      "topic": "client",
+      "files": [
+        "tools/mcp/orca_mcp.py:108-265",
+        "src/slic3r/GUI/Mcp/McpStdioBridge.cpp"
+      ],
+      "recommendation": "Use native HTTP/MCP on supported stock builds. Bind endpoint to local process/datadir, retain jobs without retry, retrieve tool_list + tool_describe."
+    },
+    {
+      "topic": "settings",
+      "files": [
+        "src/slic3r/GUI/Mcp/Tools/PresetTools.cpp:1154-1177",
+        "src/slic3r/GUI/Mcp/Tools/PresetTools.cpp:1255-1275"
+      ],
+      "recommendation": "Use exact version-specific option types, scopes and effective setting provenance, retaining differences across forks."
+    },
+    {
+      "topic": "cut/objects",
+      "files": [
+        "src/slic3r/GUI/Operations/GizmoOps.cpp:319-398",
+        "src/slic3r/GUI/Operations/ObjectOps.hpp:95-507"
+      ],
+      "recommendation": "Reuse native app operations; model/cut pure helpers are candidates subject to license and actual target symbol/API compatibility. GUI dependent wrappers are not portable external libraries."
+    },
+    {
+      "topic": "paint",
+      "files": [
+        "src/slic3r/GUI/Mcp/Tools/ObjectTools.cpp:3179-3201",
+        "src/slic3r/GUI/Mcp/Tools/GuiTools.cpp:1382-1412",
+        "src/slic3r/GUI/Mcp/CanvasTarget.cpp:30-175"
+      ],
+      "recommendation": "object_paint opens a gizmo only. 3D model-point projection plus surface/occlusion checks and actual brush gesture provide a reusable geometric method; verify saved paint separately. Legacy OrcaMCP's facet tools remain complementary."
+    },
+    {
+      "topic": "materials",
+      "files": [
+        "src/slic3r/GUI/Mcp/Tools/FilamentTools.cpp:54-95",
+        "src/slic3r/GUI/Mcp/Tools/FilamentTools.cpp:433-464"
+      ],
+      "recommendation": "1-based slots, validate vectors and per-nozzle NxN flushing matrices; color updates can recompute purge; read back after edits."
+    },
+    {
+      "topic": "jobs and slicing",
+      "files": [
+        "src/slic3r/GUI/Operations/RunStatus.hpp:15-109",
+        "src/slic3r/GUI/Mcp/Tools/PlateTools.cpp:1829-1843",
+        "src/slic3r/GUI/Mcp/Tools/PlateTools.cpp:2026-2059"
+      ],
+      "recommendation": "Reuse own-run/revision association, per-plate outcome and native per-feature/layer statistics in existing execution runtime."
+    },
+    {
+      "topic": "replay and QA",
+      "files": [
+        "src/slic3r/GUI/Mcp/McpReplay.hpp:16-44",
+        "src/slic3r/GUI/Mcp/McpReplay.cpp:470-593",
+        "tools/mcp/sweep.json",
+        "tools/mcp/test_operation_routes.py"
+      ],
+      "recommendation": "Use typed step sequence, explicit expectations, job continuation and targeted tests through existing MCP/Dagu; do not introduce another orchestrator or generic script execution."
+    }
+  ],
+  "commands": [
+    {
+      "name": "tool_list",
+      "group": "Tools and actions",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "group"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "tool_registry",
+        "slicer_capabilities"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_discovery",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "tool_describe",
+      "group": "Tools and actions",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "tool"
+      ],
+      "required": [
+        "tool"
+      ],
+      "related_existing_tools": [
+        "tool_registry",
+        "slicer_capabilities"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_discovery",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "tool_call",
+      "group": "Tools and actions",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "args",
+        "tool"
+      ],
+      "required": [
+        "tool"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_state",
+      "group": "The app",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [
+        "slicer_gui_snapshot",
+        "project_read_state",
+        "project_live_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "action_list",
+      "group": "Tools and actions",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "include_settings",
+        "limit",
+        "offset",
+        "section"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_discovery",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "action_run",
+      "group": "Tools and actions",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "args",
+        "id"
+      ],
+      "required": [
+        "id"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_wait",
+      "group": "The app",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "for",
+        "job",
+        "timeout_s"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_live_result"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_log",
+      "group": "The app",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "level",
+        "lines"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "undo",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "history"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": true,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "redo",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "history"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": true,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_open_web_page",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "page"
+      ],
+      "required": [
+        "page"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_check_for_updates",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_show_config_folder",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "app_benchmark_3d_scene",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preferences_get",
+      "group": "The app",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "keys",
+        "tab"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preferences_set",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "set_preferences"
+      ],
+      "parameter_names": [
+        "values"
+      ],
+      "required": [
+        "values"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "job_cancel",
+      "group": "The app",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "job"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "session_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_open",
+      "group": "The project",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_project"
+      ],
+      "parameter_names": [
+        "discard_changes",
+        "path",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_open_copy",
+        "slicer_gui_launch"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_import",
+      "group": "The project",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "import_models"
+      ],
+      "parameter_names": [
+        "archive",
+        "entries",
+        "paths",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_open_copy",
+        "project_assemble_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_new",
+      "group": "The project",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "new_project"
+      ],
+      "parameter_names": [
+        "discard_changes",
+        "preset_changes",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_assemble_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_save",
+      "group": "The project",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "save_project_as"
+      ],
+      "parameter_names": [
+        "overwrite",
+        "path",
+        "save_as",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_live_export_copy",
+        "project_open_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_export",
+      "group": "The project",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "start_gcode_export",
+        "export_sliced_3mf",
+        "export_model_3mf",
+        "export_stl",
+        "export_toolpaths_obj"
+      ],
+      "parameter_names": [
+        "format",
+        "object_ids",
+        "objects",
+        "overwrite",
+        "path",
+        "per_object",
+        "plates",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_export_stl",
+        "project_export_settings",
+        "project_live_export_copy",
+        "slice_local"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_get_settings",
+      "group": "The project",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "include_meta",
+        "keys"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_export_settings",
+        "project_live_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "project_set_settings",
+      "group": "The project",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "values"
+      ],
+      "required": [
+        "values"
+      ],
+      "related_existing_tools": [
+        "project_configure_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_list",
+      "group": "Objects",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "detail",
+        "limit",
+        "offset",
+        "plate",
+        "screen"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_inspect",
+        "project_materials_inspect",
+        "project_live_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_select",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "add",
+        "all",
+        "instance_ids",
+        "instances",
+        "none",
+        "object_ids",
+        "objects",
+        "part_ids",
+        "parts"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_transform",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "drop_to_bed",
+        "instance",
+        "instance_id",
+        "mode",
+        "object",
+        "object_id",
+        "part",
+        "part_id",
+        "plate",
+        "position",
+        "rotate",
+        "scale",
+        "size",
+        "translate"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_transform_copy",
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_add_primitive",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "add_primitive",
+        "rename_object"
+      ],
+      "parameter_names": [
+        "name",
+        "plate",
+        "position",
+        "shape",
+        "silent",
+        "size"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_add_handy_model",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "model"
+      ],
+      "required": [
+        "model"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_add_text",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "object",
+        "object_id",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_add_svg",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "object",
+        "object_id",
+        "path",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_delete",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "delete_objects"
+      ],
+      "parameter_names": [
+        "all",
+        "instance_ids",
+        "instances",
+        "object_ids",
+        "objects",
+        "part_ids",
+        "parts",
+        "plate",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_rename",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "rename_object"
+      ],
+      "parameter_names": [
+        "name",
+        "object",
+        "object_id",
+        "part",
+        "part_id",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_set_instances",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "set_instance_count"
+      ],
+      "parameter_names": [
+        "count",
+        "delta",
+        "object",
+        "object_id",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit",
+        "project_transform_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_separate_instances",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "separate_instances"
+      ],
+      "parameter_names": [
+        "instance_ids",
+        "instances",
+        "object",
+        "object_id"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_split",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "split_object"
+      ],
+      "parameter_names": [
+        "into",
+        "keep_z",
+        "object",
+        "object_id",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_assemble",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "assemble_objects"
+      ],
+      "parameter_names": [
+        "object_ids",
+        "objects"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_assemble_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_order",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "order_objects",
+        "reorder_objects"
+      ],
+      "parameter_names": [
+        "all",
+        "by",
+        "descending",
+        "order",
+        "order_ids",
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_drop",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "drop_objects"
+      ],
+      "parameter_names": [
+        "object_ids",
+        "objects",
+        "part_ids",
+        "parts"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_transform_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_mirror",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "mirror_objects"
+      ],
+      "parameter_names": [
+        "axis",
+        "object_ids",
+        "objects",
+        "part_ids",
+        "parts"
+      ],
+      "required": [
+        "axis"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_center",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "center_objects"
+      ],
+      "parameter_names": [
+        "object_ids",
+        "objects",
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_scale_to_fit",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "scale_to_fit"
+      ],
+      "parameter_names": [
+        "object_ids",
+        "objects"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_auto_orient",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "orient_objects"
+      ],
+      "parameter_names": [
+        "object_ids",
+        "objects",
+        "plates"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_transform_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_set_printable",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "set_objects_printable"
+      ],
+      "parameter_names": [
+        "instance_ids",
+        "instances",
+        "object_ids",
+        "objects",
+        "printable"
+      ],
+      "required": [
+        "printable"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_set_auto_drop",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "set_objects_auto_drop"
+      ],
+      "parameter_names": [
+        "auto_drop",
+        "object_ids",
+        "objects"
+      ],
+      "required": [
+        "auto_drop"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_fix",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "fix_objects"
+      ],
+      "parameter_names": [
+        "all",
+        "object_ids",
+        "objects",
+        "part_ids",
+        "parts",
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "mesh_inspect_native"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_clone",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "clone_objects"
+      ],
+      "parameter_names": [
+        "arrange",
+        "count",
+        "object_ids",
+        "objects"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_reload_from_disk",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "reload_parts"
+      ],
+      "parameter_names": [
+        "all",
+        "object_ids",
+        "objects",
+        "part_ids",
+        "parts"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_arrange",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "start_arrange"
+      ],
+      "parameter_names": [
+        "align_y",
+        "fill_object",
+        "fill_object_id",
+        "fill_with",
+        "multi_material",
+        "plates",
+        "rotate",
+        "spacing",
+        "timeout_s"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_transform_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_paint",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo"
+      ],
+      "parameter_names": [
+        "instance",
+        "instance_id",
+        "object",
+        "object_id",
+        "type"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [
+        "project_inspect_native",
+        "project_materials_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_measure",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo"
+      ],
+      "parameter_names": [
+        "object_ids",
+        "objects"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_inspect",
+        "mesh_inspect_native"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_simplify",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo"
+      ],
+      "parameter_names": [
+        "object",
+        "object_id",
+        "part",
+        "part_id"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_cut",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo",
+        "cut_object"
+      ],
+      "parameter_names": [
+        "instance",
+        "instance_id",
+        "keep",
+        "lower",
+        "object",
+        "object_id",
+        "plane",
+        "to_parts",
+        "upper",
+        "z"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_lay_on_face",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo",
+        "lay_on_face"
+      ],
+      "parameter_names": [
+        "frame",
+        "instance",
+        "instance_id",
+        "normal",
+        "object",
+        "object_id"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_place_on_face_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_set_brim_ears",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo",
+        "set_brim_ears"
+      ],
+      "parameter_names": [
+        "clear",
+        "instance",
+        "instance_id",
+        "object",
+        "object_id",
+        "points"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_set_height_ranges",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "object",
+        "object_id",
+        "ranges"
+      ],
+      "required": [
+        "ranges"
+      ],
+      "related_existing_tools": [
+        "project_scoped_configure_copy",
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "object_set_variable_layer_height",
+      "group": "Objects",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "action",
+        "keep_min",
+        "object",
+        "object_id",
+        "quality",
+        "radius"
+      ],
+      "required": [
+        "action"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "part_add",
+      "group": "Parts",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "object",
+        "object_id",
+        "path",
+        "position",
+        "shape",
+        "size",
+        "type"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [
+        "project_assemble_copy",
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "part_change_type",
+      "group": "Parts",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "change_part_type"
+      ],
+      "parameter_names": [
+        "part_ids",
+        "parts",
+        "subtype",
+        "type"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "part_replace",
+      "group": "Parts",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "replace_part"
+      ],
+      "parameter_names": [
+        "object",
+        "object_id",
+        "part",
+        "part_id",
+        "path"
+      ],
+      "required": [
+        "path"
+      ],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "part_boolean",
+      "group": "Parts",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_gizmo"
+      ],
+      "parameter_names": [
+        "object",
+        "object_id"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "geometry_or_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "calibration_generate_test",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "accelerations",
+        "auto_adjust",
+        "auto_scale",
+        "damping",
+        "discard_changes",
+        "end",
+        "end_y",
+        "filament_slot",
+        "freq_x",
+        "freq_y",
+        "method",
+        "preset_changes",
+        "print_numbers",
+        "shaper_type",
+        "silent",
+        "speeds",
+        "start",
+        "start_y",
+        "step",
+        "test",
+        "test_model",
+        "top_surface_pattern"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_get_settings",
+      "group": "Plates",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "include_meta",
+        "keys",
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_materials_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_set_settings",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "plate",
+        "values"
+      ],
+      "required": [
+        "values"
+      ],
+      "related_existing_tools": [
+        "project_configure_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_list",
+      "group": "Plates",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "limit",
+        "offset"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_materials_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_add",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_delete",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "delete_plate"
+      ],
+      "parameter_names": [
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_duplicate",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "duplicate_plate"
+      ],
+      "parameter_names": [
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_rename",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "rename_plate",
+        "select_plate"
+      ],
+      "parameter_names": [
+        "name",
+        "plate",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_recipe_edit"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_lock",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "set_plate_locked"
+      ],
+      "parameter_names": [
+        "locked",
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_select",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "select_plate"
+      ],
+      "parameter_names": [
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_slice",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "start_slice"
+      ],
+      "parameter_names": [
+        "plates",
+        "preview",
+        "timeout_s"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "slice_local"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_set_custom_gcode",
+      "group": "Plates",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "add",
+        "clear",
+        "plate",
+        "remove"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plate_slice_stats",
+      "group": "Plates",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "include",
+        "limit",
+        "offset",
+        "plate"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "slice_local"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "native_or_saved_project",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_list",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "filament_type",
+        "include_incompatible",
+        "include_uninstalled",
+        "limit",
+        "offset",
+        "printer",
+        "query",
+        "source",
+        "type",
+        "vendor"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [
+        "profiles_catalog",
+        "profile_process_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_select",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "resolve_preset",
+        "select_preset",
+        "assign_filament_preset"
+      ],
+      "parameter_names": [
+        "filament_slot",
+        "name",
+        "preset_changes",
+        "type"
+      ],
+      "required": [
+        "type",
+        "name"
+      ],
+      "related_existing_tools": [
+        "slicer_profile_select",
+        "project_live_configure"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_save",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "detach",
+        "filament_slot",
+        "inside_project",
+        "name",
+        "overwrite",
+        "type"
+      ],
+      "required": [
+        "type",
+        "name"
+      ],
+      "related_existing_tools": [
+        "profile_process_configure_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_delete",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "delete_attached",
+        "name",
+        "type"
+      ],
+      "required": [
+        "type",
+        "name"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "settings_list",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "filament_slot",
+        "include_meta",
+        "limit",
+        "offset",
+        "preset",
+        "type",
+        "where"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [
+        "profile_process_inspect",
+        "tool_registry"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "settings_list_pages",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "type"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "settings_get",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "compare",
+        "filament_slot",
+        "include_meta",
+        "keys",
+        "limit",
+        "max_z",
+        "min_z",
+        "object",
+        "object_id",
+        "offset",
+        "part",
+        "part_id",
+        "preset",
+        "target",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_export_settings",
+        "project_live_inspect",
+        "profile_process_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "settings_set",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "filament_slot",
+        "max_z",
+        "min_z",
+        "object",
+        "object_id",
+        "part",
+        "part_id",
+        "reset_all",
+        "reset_to",
+        "target",
+        "type",
+        "values"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_configure_copy",
+        "project_scoped_configure_copy",
+        "project_live_configure",
+        "profile_process_configure_copy"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_import",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "import_presets"
+      ],
+      "parameter_names": [
+        "on_conflict",
+        "path",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_export",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "path"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_sync",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "sync_presets"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "preset_migrate_filaments",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "settings_set_mode",
+      "group": "Presets and settings",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "mode"
+      ],
+      "required": [
+        "mode"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "settings_toggle_developer_mode",
+      "group": "Presets and settings",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "typed_settings",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_list",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [
+        "project_materials_inspect",
+        "project_live_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_add",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "add_filament_slot"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_delete",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "delete_filament_slot"
+      ],
+      "parameter_names": [
+        "break_mix",
+        "filament_slot",
+        "merge_into"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_add_mixed",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "add_mixed_filament"
+      ],
+      "parameter_names": [
+        "components",
+        "ratios"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_edit_mixed",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "edit_mixed_filament"
+      ],
+      "parameter_names": [
+        "components",
+        "filament_slot",
+        "ratios"
+      ],
+      "required": [
+        "filament_slot"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_set_colour",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "colour",
+        "filament_slot"
+      ],
+      "required": [
+        "filament_slot",
+        "colour"
+      ],
+      "related_existing_tools": [
+        "project_materials_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_set_flushing",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "flush_multiplier",
+        "flush_volumes_matrix",
+        "prime_volume_mode"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "project_materials_inspect"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "material_model",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_sync_ams",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "sync_filaments_from_ams"
+      ],
+      "parameter_names": [
+        "mode"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_install",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "install_filaments"
+      ],
+      "parameter_names": [
+        "filament_type",
+        "names",
+        "vendor"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "filament_uninstall",
+      "group": "Filaments",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "uninstall_filaments"
+      ],
+      "parameter_names": [
+        "names"
+      ],
+      "required": [
+        "names"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "printer_list_models",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [
+        "printer_models"
+      ],
+      "parameter_names": [
+        "limit",
+        "offset",
+        "query",
+        "vendor"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "profiles_catalog"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "profile_discovery_or_device_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "printer_install",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "install_printers"
+      ],
+      "parameter_names": [
+        "models",
+        "preset_changes"
+      ],
+      "required": [
+        "models"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "printer_uninstall",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "uninstall_printers"
+      ],
+      "parameter_names": [
+        "models",
+        "preset_changes"
+      ],
+      "required": [
+        "models"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "print_start",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_print_dialog"
+      ],
+      "parameter_names": [
+        "plates"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "printer_send",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "open_print_dialog"
+      ],
+      "parameter_names": [
+        "plates"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "printer_test_host",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "test_print_host"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "printer_status",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "print_pause",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "send_job_command"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "print_resume",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "send_job_command"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "print_stop",
+      "group": "Printers and prints",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "send_job_command"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "separate_device_authority_not_in_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plugin_list",
+      "group": "Plugins",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "plugin_lifecycle",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plugin_install_local",
+      "group": "Plugins",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "overwrite",
+        "path",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plugin_enable",
+      "group": "Plugins",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "set_plugin_enabled"
+      ],
+      "parameter_names": [
+        "capability",
+        "enabled",
+        "plugin"
+      ],
+      "required": [
+        "plugin",
+        "enabled"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plugin_reload",
+      "group": "Plugins",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "reload_plugin"
+      ],
+      "parameter_names": [
+        "clear_cache",
+        "plugin"
+      ],
+      "required": [
+        "plugin"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plugin_uninstall",
+      "group": "Plugins",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "uninstall_plugin"
+      ],
+      "parameter_names": [
+        "plugin"
+      ],
+      "required": [
+        "plugin"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "plugin_refresh",
+      "group": "Plugins",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "start_plugin_refresh"
+      ],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "view_toggle_activity_panel",
+      "group": "View and windows",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "owned_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "view_set",
+      "group": "View and windows",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "show_layer_range"
+      ],
+      "parameter_names": [
+        "axes",
+        "bed",
+        "camera",
+        "canvas",
+        "gcode_window",
+        "gridlines",
+        "labels",
+        "layer",
+        "layer_percent",
+        "layer_range",
+        "layer_z",
+        "layout",
+        "legend",
+        "legend_collapsed",
+        "look_at",
+        "navigator",
+        "orbit",
+        "origin",
+        "origin_planes",
+        "outline",
+        "overhangs",
+        "projection",
+        "section",
+        "sidebar_collapsed",
+        "sidebar_width",
+        "tab",
+        "time_mode",
+        "view_type",
+        "wireframe",
+        "world_axes",
+        "zoom"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "slicer_gui_action"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "owned_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "window_open",
+      "group": "View and windows",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "key",
+        "tab",
+        "window"
+      ],
+      "required": [
+        "window"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "window_list",
+      "group": "View and windows",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "limit",
+        "offset"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "slicer_instances",
+        "slicer_gui_snapshot"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "owned_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "window_set",
+      "group": "View and windows",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "position",
+        "raise",
+        "size",
+        "state",
+        "target"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "window_screenshot",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "include_image",
+        "max_dim",
+        "overwrite",
+        "save_path",
+        "target"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "slicer_gui_snapshot",
+        "project_render_preview"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "replay_capture_or_script",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "window_save_screenshot",
+      "group": "Recordings, replays and scripts",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "replay_capture_or_script",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "replay_run",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "out_dir",
+        "path",
+        "replay",
+        "vars"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "replay_export",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": false,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "clear",
+        "name",
+        "overwrite",
+        "path"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "script_run",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "args",
+        "code",
+        "filename",
+        "timeout_s"
+      ],
+      "required": [
+        "code"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "script_list_api",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "limit",
+        "offset",
+        "within"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "replay_capture_or_script",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "script_describe_api",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "name"
+      ],
+      "required": [
+        "name"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "replay_capture_or_script",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "script_toggle_panel",
+      "group": "Recordings, replays and scripts",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "replay_capture_or_script",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "recording_start",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": false,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "captions",
+        "codec",
+        "crf",
+        "encode",
+        "encode_preset",
+        "fps",
+        "jpeg_quality",
+        "keep_raw_video_file",
+        "max_dim",
+        "max_seconds",
+        "overwrite",
+        "pointer",
+        "profile",
+        "save_path",
+        "silent",
+        "speed",
+        "target"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "recording_stop",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": false,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "recording_encode",
+      "group": "Recordings, replays and scripts",
+      "listed": true,
+      "read_only": false,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "codec",
+        "crf",
+        "keep_raw_video_file",
+        "overwrite",
+        "path",
+        "profile",
+        "save_path",
+        "speed"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_describe",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_import_step",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "path"
+      ],
+      "required": [
+        "path"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_import_mesh",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "merge_angle_deg",
+        "path",
+        "tolerance"
+      ],
+      "required": [
+        "path"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_set_variable",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "expr",
+        "generation",
+        "name"
+      ],
+      "required": [
+        "name",
+        "expr"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_commit_to_plate",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [
+        "delete_objects"
+      ],
+      "parameter_names": [
+        "generation",
+        "mode",
+        "replace",
+        "replace_ids"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_new",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "discard_changes",
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_export_step",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "overwrite",
+        "path"
+      ],
+      "required": [
+        "path"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_select",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "edges",
+        "face",
+        "feature",
+        "generation",
+        "loop",
+        "plane",
+        "sketch",
+        "vertex"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_confirm_tool",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_cancel_tool",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_create",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "plane",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_project",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "edges",
+        "face",
+        "generation",
+        "plane",
+        "silent",
+        "source_body"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_text",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "bold",
+        "font",
+        "generation",
+        "height",
+        "italic",
+        "plane",
+        "position",
+        "silent",
+        "text"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_insert_svg",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "path",
+        "plane",
+        "position",
+        "scale",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_offset",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "distance",
+        "entities",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_trim",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "at",
+        "generation",
+        "silent",
+        "tolerance"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_fillet",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "entities",
+        "generation",
+        "radius",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_chamfer",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "distance",
+        "entities",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_mirror",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "axis",
+        "axis_a",
+        "axis_b",
+        "entities",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_dimension",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "entities",
+        "generation",
+        "refs",
+        "silent",
+        "type",
+        "value"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_constrain",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "entities",
+        "generation",
+        "refs",
+        "silent",
+        "type",
+        "value"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_toggle_construction",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "entities",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_extend",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "at",
+        "generation",
+        "silent",
+        "tolerance"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_delete",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "entities",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_describe",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "sketch"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_validate",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "tolerance"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_list_constraints",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "sketch"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_blend_curve",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "end_a",
+        "end_b",
+        "ent_a",
+        "ent_b",
+        "generation",
+        "sketch"
+      ],
+      "required": [
+        "sketch",
+        "ent_a",
+        "ent_b"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_finish",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_cancel",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_edit",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "sketch"
+      ],
+      "required": [
+        "sketch"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_draw",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "across_flats",
+        "angle",
+        "angle_deg",
+        "c0",
+        "c1",
+        "center",
+        "construction",
+        "corner",
+        "ctrl",
+        "end",
+        "end_angle",
+        "end_angle_deg",
+        "entities",
+        "entity",
+        "generation",
+        "on_arc",
+        "p",
+        "p0",
+        "p1",
+        "p2",
+        "points",
+        "radius",
+        "rminor",
+        "rotation",
+        "rotation_deg",
+        "sides",
+        "start",
+        "start_angle",
+        "start_angle_deg",
+        "type",
+        "width"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_select",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "entities",
+        "generation"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_repair",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "ignore_construction",
+        "tolerance"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_set_value",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "silent",
+        "value"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_transform",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "angle_deg",
+        "dx",
+        "dy",
+        "entities",
+        "generation",
+        "pivot",
+        "scale",
+        "type"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_pattern",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "angle_deg",
+        "count",
+        "dx",
+        "dy",
+        "entities",
+        "generation",
+        "pivot",
+        "type"
+      ],
+      "required": [
+        "type"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_delete_constraint",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "index"
+      ],
+      "required": [
+        "index"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_extrude",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "distance",
+        "distance2",
+        "end",
+        "face",
+        "flip",
+        "generation",
+        "height",
+        "loop",
+        "operation",
+        "plane",
+        "profile",
+        "silent",
+        "sketch",
+        "taper",
+        "up_to_face",
+        "width"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_revolve",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "axis",
+        "axis_entity",
+        "body",
+        "flip",
+        "generation",
+        "height",
+        "operation",
+        "plane",
+        "profile",
+        "silent",
+        "sketch",
+        "width"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_sweep",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "operation",
+        "path",
+        "silent",
+        "sketch"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_loft",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "operation",
+        "profiles",
+        "ruled",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_thicken",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "face",
+        "flip",
+        "generation",
+        "silent",
+        "thickness",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_rib",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "depth",
+        "entity",
+        "generation",
+        "silent",
+        "sketch",
+        "thickness"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_boolean",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "keep_tool",
+        "operation",
+        "silent",
+        "target",
+        "tolerance",
+        "tool"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_hole",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "at",
+        "body",
+        "cbore_depth",
+        "cbore_diameter",
+        "csink_angle",
+        "csink_diameter",
+        "depth",
+        "designation",
+        "diameter",
+        "generation",
+        "plane",
+        "silent",
+        "standard",
+        "through",
+        "type",
+        "x",
+        "y"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_thread",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "at",
+        "body",
+        "depth",
+        "designation",
+        "diameter",
+        "edge",
+        "face",
+        "generation",
+        "internal",
+        "length",
+        "pitch",
+        "plane",
+        "silent",
+        "x",
+        "y"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_shell",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "face",
+        "generation",
+        "silent",
+        "thickness"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_split",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "face",
+        "face_body",
+        "flip",
+        "generation",
+        "keep_lower",
+        "keep_upper",
+        "offset",
+        "plane",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_fillet",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "edges",
+        "generation",
+        "radius",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_chamfer",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "distance",
+        "edges",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_draft",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "body",
+        "face",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_pattern",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "body",
+        "count",
+        "dir",
+        "entity",
+        "generation",
+        "plane",
+        "silent",
+        "sketch",
+        "spacing",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_mirror",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "keep_original",
+        "operation",
+        "plane",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_align",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "cs_a",
+        "cs_b",
+        "flip",
+        "generation",
+        "offset",
+        "silent",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_delete_face",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "faces",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "solid_list_align_types",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "cs_a",
+        "cs_b",
+        "generation"
+      ],
+      "required": [
+        "cs_a",
+        "cs_b"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "surface_extrude",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "distance",
+        "generation",
+        "silent",
+        "sketch"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "surface_revolve",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "axis",
+        "axis_entity",
+        "flip",
+        "generation",
+        "silent",
+        "sketch"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "surface_loft",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "profiles",
+        "ruled",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "surface_patch",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "silent",
+        "sketch"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "surface_offset",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "offset",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "construct_plane",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "axis",
+        "base",
+        "edge_a",
+        "edge_b",
+        "face_a",
+        "face_b",
+        "generation",
+        "offset",
+        "silent",
+        "size",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "construct_axis",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "edge",
+        "face",
+        "generation",
+        "p1",
+        "p2",
+        "plane_a",
+        "plane_b",
+        "silent",
+        "type"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "construct_coordinate_system",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "edge",
+        "face",
+        "generation",
+        "point",
+        "silent",
+        "type",
+        "x_hint"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "construct_helix",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "height",
+        "left_handed",
+        "pitch",
+        "plane",
+        "radius",
+        "silent",
+        "taper_deg"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_measure",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "a",
+        "b",
+        "body",
+        "generation"
+      ],
+      "required": [
+        "a",
+        "b"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_mass_properties",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_interference",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "generation",
+        "min_volume",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_describe",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "adjacency",
+        "at_extreme",
+        "before",
+        "body",
+        "convex",
+        "direction",
+        "edge_kinds",
+        "generation",
+        "kinds",
+        "limit",
+        "offset",
+        "vertices"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_section",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "offset",
+        "plane"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_compare",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "reference"
+      ],
+      "required": [
+        "reference"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_transform",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "angle",
+        "axis_x",
+        "axis_y",
+        "axis_z",
+        "body",
+        "copy",
+        "dx",
+        "dy",
+        "dz",
+        "generation",
+        "pivot_x",
+        "pivot_y",
+        "pivot_z",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_delete",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_set",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "color",
+        "generation",
+        "name",
+        "silent",
+        "visible"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "body_place",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "body",
+        "face",
+        "generation",
+        "move",
+        "reset",
+        "rotate"
+      ],
+      "required": [
+        "body"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_edit",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "feature",
+        "fields",
+        "generation",
+        "refs",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_delete",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "feature",
+        "generation",
+        "silent"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_describe",
+      "group": "Design",
+      "listed": false,
+      "read_only": true,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "feature",
+        "generation"
+      ],
+      "required": [
+        "feature"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_set_expression",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "expr",
+        "feature",
+        "field",
+        "generation"
+      ],
+      "required": [
+        "feature",
+        "field",
+        "expr"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_move",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "delta",
+        "feature",
+        "generation"
+      ],
+      "required": [
+        "feature",
+        "delta"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_suppress",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "feature",
+        "generation",
+        "suppressed"
+      ],
+      "required": [
+        "feature",
+        "suppressed"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "feature_rename",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "feature",
+        "generation",
+        "name"
+      ],
+      "required": [
+        "feature",
+        "name"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_rename_selected",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "design_zoom_to_selection",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_polygon_inscribed",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_polygon_circumscribed",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "sketch_constrain_selected",
+      "group": "Design",
+      "listed": false,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "optional_orca_design",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "widget_list",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": true,
+      "guard": "inspect",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "include_imgui",
+        "include_menus",
+        "include_web",
+        "max_nodes",
+        "max_web_nodes",
+        "query",
+        "target"
+      ],
+      "required": [],
+      "related_existing_tools": [
+        "slicer_gui_snapshot"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "owned_gui",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "widget_click",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "button",
+        "double",
+        "modifiers",
+        "popup_item",
+        "target",
+        "timeout_s",
+        "x",
+        "y"
+      ],
+      "required": [
+        "target"
+      ],
+      "related_existing_tools": [
+        "slicer_gui_action"
+      ],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "widget_set_value",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "submit",
+        "target",
+        "timeout_s",
+        "value"
+      ],
+      "required": [
+        "target",
+        "value"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "keyboard_press",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "keys",
+        "popup_item",
+        "target",
+        "text",
+        "timeout_s"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "mouse_gesture",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "action",
+        "at",
+        "button",
+        "canvas",
+        "check",
+        "delta",
+        "double",
+        "modifiers",
+        "popup_item",
+        "steps",
+        "target",
+        "timeout_s",
+        "to",
+        "tolerance",
+        "waypoints",
+        "x",
+        "y"
+      ],
+      "required": [],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "gizmo_pick_file",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "mutate",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "action",
+        "overwrite",
+        "path"
+      ],
+      "required": [
+        "action",
+        "path"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "dialog_answer",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "button",
+        "dialog"
+      ],
+      "required": [
+        "button"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "dialog_auto_answer",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "rules"
+      ],
+      "required": [
+        "rules"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    },
+    {
+      "name": "webview_run_javascript",
+      "group": "Driving the GUI",
+      "listed": true,
+      "read_only": false,
+      "guard": "recover",
+      "completion": "immediate",
+      "operations": [],
+      "parameter_names": [
+        "code",
+        "target",
+        "timeout_s"
+      ],
+      "required": [
+        "code"
+      ],
+      "related_existing_tools": [],
+      "exact_legacy_name_match": false,
+      "candidate_route": "review_and_narrow_to_typed_scope",
+      "status": "source_review_only_not_native_verified"
+    }
+  ],
+  "schema": "velvetos.universal_slicer.official_orca_source_review.v1",
+  "review_date": "2026-12-08",
+  "source_report_sha256": "30596e22283c5bdb2ffe9d5f676b3c119ba77e38d7a0173baf258996d9ef6da1",
+  "scope": "Pinned upstream source review and semantic crosswalk; not an installed/native tool list or execution evidence.",
+  "candidate_adapters_added_after_review": {
+    "filament_list": {
+      "tools": [
+        "project_materials_inspect"
+      ],
+      "scope": "Saved palette, declared assignments, stored flushing matrices and raw paint counts; not live sidebar."
+    },
+    "filament_set_colour": {
+      "tools": [
+        "project_filament_configure_copy"
+      ],
+      "scope": "Native saved-copy palette change read back on Orca 2.5.2, Bambu 02.09.02.62 and Snapmaker 2.4.2; no automatic purge recalculation."
+    },
+    "filament_set_flushing": {
+      "tools": [
+        "project_filament_configure_copy"
+      ],
+      "scope": "Native saved-copy explicit entry changes read back in two matrix blocks on Orca and Bambu; Snapmaker multi-slot edits unverified; no full live parity."
+    },
+    "object_paint": {
+      "tools": [
+        "project_paint_inspect",
+        "project_paint_copy"
+      ],
+      "scope": "Complementary saved-project whole-facet adapter. Official object_paint opens the live gizmo; this adapter reads and changes saved annotations, not live brush/gizmo parity. Native color/support/seam writes and selective support removal verified on all three priority stock installations; Snapmaker color state 1 only."
+    }
+  }
+}

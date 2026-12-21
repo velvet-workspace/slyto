@@ -1,0 +1,297 @@
+{
+  "schema": "velvetos.universal_slicer.external_reference_crosswalk.v1",
+  "note": "Source-only related capabilities, not callable aliases, implementation parity, or target execution evidence. Keep one MCP and the existing authority. No third-party runtime installed or code copied.",
+  "sources": [
+    {
+      "name": "BambuStudio MCP",
+      "version": "0.6.0",
+      "url": "https://github.com/subhashdasyam/bambustudio-mcp/blob/0.6.0/docs/reference.md",
+      "license": "AGPL-3.0-or-later",
+      "runtime_constraint": "Upstream Linux x86-64 and BambuStudio 02.08.04.57 beta; do not import its version gate into our stock Windows adapter.",
+      "references": [
+        {
+          "name": "get_environment",
+          "related_tools": [
+            "slicers_discover",
+            "slicer_capabilities"
+          ],
+          "next": "Installed version and available surfaces."
+        },
+        {
+          "name": "list_profiles",
+          "related_tools": [
+            "profiles_catalog",
+            "profiles_resolve"
+          ],
+          "next": "Reuse existing OEM inheritance resolver."
+        },
+        {
+          "name": "open_project",
+          "related_tools": [
+            "project_open_copy"
+          ],
+          "next": "Native saved project copy."
+        },
+        {
+          "name": "inspect_project",
+          "related_tools": [
+            "project_inspect",
+            "project_materials_inspect",
+            "project_read_state"
+          ],
+          "next": "Expose more scoped metadata and revisions."
+        },
+        {
+          "name": "list_options",
+          "related_tools": [
+            "tool_registry",
+            "profile_process_inspect"
+          ],
+          "next": "Build exact-version typed option discovery from each stock PrintConfig; 603 Bambu reference options are not transferable automatically."
+        },
+        {
+          "name": "get_settings",
+          "related_tools": [
+            "get_config_values",
+            "project_export_settings"
+          ],
+          "next": "Add origin, scope, defaults and override provenance."
+        },
+        {
+          "name": "record_print_context",
+          "related_tools": [
+            "project_materials_inspect"
+          ],
+          "next": "Extend declared printer/material context without device action."
+        },
+        {
+          "name": "get_print_guidance",
+          "related_tools": [],
+          "next": "Reuse Fabrication DfAM and profile compatibility rather than duplicating rules."
+        },
+        {
+          "name": "diagnose_warning",
+          "related_tools": [],
+          "next": "Capture native diagnostics and correlate with settings and geometry."
+        },
+        {
+          "name": "inspect_slice",
+          "related_tools": [
+            "slice_local"
+          ],
+          "next": "Read-only feature/layer/toolpath and embedded G-code inspection."
+        },
+        {
+          "name": "apply_settings",
+          "related_tools": [
+            "project_configure_copy",
+            "project_scoped_configure_copy"
+          ],
+          "next": "Extend verified typed settings and scope."
+        },
+        {
+          "name": "restore_revision",
+          "related_tools": [
+            "project_read_state",
+            "project_open_copy"
+          ],
+          "next": "Saved-copy history restore; do not claim native Undo/Redo."
+        },
+        {
+          "name": "analyze_geometry",
+          "related_tools": [
+            "mesh_inspect_native",
+            "project_inspect_native"
+          ],
+          "next": "Add native and independent overhang/thickness/bed-contact analysis."
+        },
+        {
+          "name": "edit_regions",
+          "related_tools": [
+            "project_recipe_edit",
+            "project_scoped_configure_copy"
+          ],
+          "next": "Paint, modifiers, variable layer profile and existing multipart edits remain distinct gaps."
+        },
+        {
+          "name": "start_slice",
+          "related_tools": [
+            "slice_local"
+          ],
+          "next": "Add managed detached job through existing execution authority."
+        },
+        {
+          "name": "get_job",
+          "related_tools": [],
+          "next": "Persistent progress, native warnings and estimates."
+        },
+        {
+          "name": "cancel_job",
+          "related_tools": [],
+          "next": "Cancel only owned slice process."
+        },
+        {
+          "name": "compare_candidates",
+          "related_tools": [
+            "project_compare",
+            "slice_local"
+          ],
+          "next": "Compare same inputs and native slices, retain baseline."
+        },
+        {
+          "name": "export_project",
+          "related_tools": [
+            "save_project",
+            "export_3mf"
+          ],
+          "next": "Export immutable revisions."
+        },
+        {
+          "name": "open_in_studio",
+          "related_tools": [
+            "slicer_gui_launch"
+          ],
+          "next": "Owned GUI session, no unrelated active instance."
+        },
+        {
+          "name": "list_preset_targets",
+          "related_tools": [
+            "profiles_catalog"
+          ],
+          "next": "Enumerate local preset roots without secrets."
+        },
+        {
+          "name": "list_presets",
+          "related_tools": [
+            "profiles_catalog",
+            "profile_process_inspect"
+          ],
+          "next": "Machine/process/filament scoped discovery."
+        },
+        {
+          "name": "read_preset",
+          "related_tools": [
+            "profiles_resolve",
+            "profile_process_inspect"
+          ],
+          "next": "Ancestry and effective values."
+        },
+        {
+          "name": "derive_preset",
+          "related_tools": [
+            "profile_process_configure_copy"
+          ],
+          "next": "Preview typed changes."
+        },
+        {
+          "name": "validate_preset",
+          "related_tools": [
+            "profiles_resolve",
+            "profile_process_inspect"
+          ],
+          "next": "Validate source-derived settings and dependencies."
+        },
+        {
+          "name": "create_preset",
+          "related_tools": [
+            "profile_process_configure_copy"
+          ],
+          "next": "New copy, not overwrite installed library."
+        },
+        {
+          "name": "update_preset",
+          "related_tools": [
+            "profile_process_configure_copy"
+          ],
+          "next": "Revision-guarded preset update remains a gap."
+        },
+        {
+          "name": "list_preset_backups",
+          "related_tools": [],
+          "next": "Versioned saved copies."
+        },
+        {
+          "name": "restore_preset",
+          "related_tools": [],
+          "next": "Restore prior bytes with revision protection."
+        },
+        {
+          "name": "apply_preset",
+          "related_tools": [
+            "project_configure_copy",
+            "slicer_profile_select"
+          ],
+          "next": "Apply compatible settings to a new project copy."
+        }
+      ]
+    },
+    {
+      "name": "SlicerBridge (external, not VelvetOS SliceCraft)",
+      "version": "0.5.0 release; main MCP source reviewed",
+      "url": "https://github.com/UnicornGraveyard/SlicerBridge/blob/main/slicerbridge/mcp_server.py",
+      "license": "GPL-3.0-or-later",
+      "references": [
+        {
+          "name": "list_printers",
+          "related_tools": [
+            "profiles_catalog"
+          ],
+          "next": "Use existing printer/profile registry."
+        },
+        {
+          "name": "inspect_model",
+          "related_tools": [
+            "project_materials_inspect",
+            "project_inspect"
+          ],
+          "next": "Decode paint leaf states and used slots as a future extension."
+        },
+        {
+          "name": "convert_model",
+          "related_tools": [],
+          "next": "Conversion belongs to existing separate SliceCraft authority; reuse its provider, not a competing converter."
+        },
+        {
+          "name": "verify_files",
+          "related_tools": [
+            "project_compare",
+            "project_materials_inspect",
+            "slice_local"
+          ],
+          "next": "Extend independent paint/palette/plate geometry and purge verification."
+        },
+        {
+          "name": "brand_check",
+          "related_tools": [
+            "slice_local"
+          ],
+          "next": "Use exact installed native slicer and local validation."
+        },
+        {
+          "name": "despeckle_paint",
+          "related_tools": [],
+          "next": "Investigate connected facet islands and independent paint readback."
+        },
+        {
+          "name": "doctor",
+          "related_tools": [
+            "slicers_discover",
+            "slicer_capabilities"
+          ],
+          "next": "Native installation and capability discovery."
+        }
+      ]
+    },
+    {
+      "name": "OrcaSlicer official MCP",
+      "status": "merged upstream PR; not assumed present in installed builds",
+      "url": "https://github.com/OrcaSlicer/OrcaSlicer/pull/17819",
+      "head_sha": "7ae3d228b3d44f577391a3999177ca225ee19ae5",
+      "reported_commands": {
+        "general_approx": 130,
+        "design_tab": 88
+      },
+      "next": "Use authenticated native MCP on supported stock installation when available. Discover its actual tool list and exact runtime capabilities; expose only reviewed typed operations; do not expose arbitrary script or physical printer controls."
+    }
+  ]
+}

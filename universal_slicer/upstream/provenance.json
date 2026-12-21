@@ -1,0 +1,74 @@
+{
+  "upstream_repository": "https://github.com/okets/OrcaMCP",
+  "ref": "mcp",
+  "sha": "54345988af9bb7a120f53915f0085a6a3ab149a7",
+  "upstream_orcaslicer_merge_base": "1a941224107802eb426758bd6d5005c6c370c951",
+  "orcaslicer_main_observed": "9673f7aecad2504039108bf37d802b38f977fbe5",
+  "server_tool_count": 113,
+  "bridge_tool_count": 4,
+  "output_schema_count": 0,
+  "fork_changed_file_count": 625,
+  "source_registration_files": 14,
+  "analysis_limitations": [
+    "Lexical source symbols and include closures are not a compiler-resolved call graph.",
+    "Test references prove test presence, not that every semantic branch is exercised.",
+    "Source existence or schema parity does not prove stock installed support.",
+    "Runtime target evidence is supplied separately by the parent execution task."
+  ],
+  "tool_count_by_category": {
+    "Filaments & colour": 13,
+    "Slicing": 8,
+    "Printers": 10,
+    "Plates": 6,
+    "Models": 18,
+    "Adaptive": 2,
+    "Config": 11,
+    "Texture displacement": 8,
+    "Painting": 6,
+    "Transforms": 12,
+    "Layer Ranges": 3,
+    "Scene": 6,
+    "Per-Object": 3,
+    "Visualization": 4,
+    "Info": 5,
+    "History": 2
+  },
+  "cpp_unit_count_by_reuse_class": {
+    "GUI_BOUND": 57,
+    "STANDALONE_CANDIDATE": 10,
+    "ENGINE_MODEL_BOUND": 15
+  },
+  "observed_date": "2026-12-07",
+  "version": "2.6.0.4-dev",
+  "source_urls": {
+    "repository": "https://github.com/okets/OrcaMCP",
+    "manifest": "https://github.com/okets/OrcaMCP/blob/54345988af9bb7a120f53915f0085a6a3ab149a7/scripts/orcamcp_tools.json",
+    "bridge": "https://github.com/okets/OrcaMCP/blob/54345988af9bb7a120f53915f0085a6a3ab149a7/scripts/orcamcp-bridge.py",
+    "license": "https://github.com/okets/OrcaMCP/blob/54345988af9bb7a120f53915f0085a6a3ab149a7/LICENSE.txt",
+    "cpp": "https://github.com/okets/OrcaMCP/tree/54345988af9bb7a120f53915f0085a6a3ab149a7/src/slic3r/GUI/OrcaMCP",
+    "upstream_native_mcp": "https://github.com/OrcaSlicer/OrcaSlicer/blob/9673f7aecad2504039108bf37d802b38f977fbe5/docs/HLSD/mcp-server.md"
+  },
+  "manifest_sha256": "5d768548c53934fa5ecf2be71b3c6c32c00f365e4f21d94de418ae96f2acadde",
+  "license_sha256": "57c8ff33c9c0cfc3ef00e650a1cc910d7ee479a8bc509f6c9209a7c2a11399d6",
+  "manifest_modifications": "One documentation example URL hostname changed to OBICO_HOST for the existing repository public-path policy; all 117 tool names and runtime input constraints are unchanged.",
+  "upstream_tests": {
+    "bridge": {
+      "total": 184,
+      "skipped": 1,
+      "result": "OK",
+      "seconds": 51.458
+    },
+    "schema": {
+      "total": 9,
+      "skipped": 2,
+      "result": "OK",
+      "seconds": 0.008
+    },
+    "cpp": "not_built_or_executed",
+    "target_slicer_execution": "not_performed_by_extraction_task"
+  },
+  "reuse_scope": "Pinned schema catalogue and source/test/dependency mapping. No OrcaMCP application, binaries, printer execution, or full C++ implementation is installed or copied into runtime.",
+  "manifest_original_sha256": "80c0d05fb3a0ac2dfc82f82c503a18792727c951319202499a75c7b54483b82c",
+  "manifest_sha256_scope": "published catalog bytes",
+  "manifest_publication_provenance": "publication-provenance.json"
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "universal-slicer-mcp"
+version = "0.2.4"
+description = "MCP integration for native 3D printing slicers"
+requires-python = ">=3.11"
+dependencies = ["mcp>=1.29", "jsonschema>=4.20"]
+
+[project.scripts]
+universal-slicer-mcp = "universal_slicer.server:main"
+
+[tool.setuptools]
+packages = ["universal_slicer"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+universal_slicer = ["upstream/*.json", "upstream/*.csv", "upstream/*.txt", "windows_ui_worker.ps1", "plugins/*", "rust_paint_core/Cargo.*", "rust_paint_core/src/*.rs"]
