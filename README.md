@@ -71,11 +71,11 @@ Each unique native component is counted once per exact installed slicer version.
 | Anycubic Slicer Next | 2.0.0.7 | 280 | 273 | 119 |
 | Bambu Studio | 02.09.02.65 | 581 | 542 | 185 |
 | ElegooSlicer | 1.5.3.5 | 141 | 134 | 80 |
-| Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
+| Flash Studio Desktop | 1.7.24 | 235 | 235 | 0 |
 | OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
 | OrcaSlicer | 2.5.2 | 682 | 653 | 184 |
 | OrcaSlicer (official experimental) | 02.08.01.55 | 811 | 809 | 110 |
-| PrusaSlicer | 2.9.7 | 235 | 228 | 64 |
+| PrusaSlicer | 2.9.7 | 236 | 228 | 184 |
 | QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
 | Snapmaker Orca | 2.4.2 | 560 | 519 | 193 |

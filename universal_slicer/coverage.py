@@ -24,7 +24,7 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
     for row in receipts:
         name, v = row.get("tool"), row.get("result", {})
         if name not in {"get_config_values","project_export_settings","profile_process_inspect",
-                        "profile_process_configure_copy","project_configure_copy","prusa_profile_configure_copy"}:
+                        "profile_process_configure_copy","project_configure_copy","prusa_profile_configure_copy","installed_process_profile_read"}:
             continue
         proof, _ = assess(row, workspace, source=name=="get_config_values")
         if not proof:
@@ -55,6 +55,8 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
                                              if _safe_serialized_value(vals[k],declarations[k]))
                     except (OSError,ValueError,KeyError,TypeError,configparser.Error):
                         pass
+            elif name == "installed_process_profile_read":
+                reads.update(v.get("saved_values", {}))
             elif name in {"profile_process_inspect","profile_process_configure_copy","prusa_profile_configure_copy"}:
                 reads.update(v.get("effective_values", {}))
             if name in {"project_configure_copy","profile_process_configure_copy","prusa_profile_configure_copy"} and v.get("requested_effects_verified") is True:
@@ -67,11 +69,11 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
 def runtime_setting_keys(receipts, workspace):
     """Only verified native profile keys; never claim full source inventory."""
     rows = [r for r in receipts if r.get("tool") in
-            {"profile_process_inspect", "profile_process_configure_copy"}]
+            {"profile_process_inspect", "profile_process_configure_copy", "installed_process_profile_read"}]
     keys = set()
     for row in rows:
         result = row.get("result", {})
-        for field in ("effective_values", "requested_changes", "applied_settings"):
+        for field in ("effective_values", "requested_changes", "applied_settings", "saved_values"):
             values = result.get(field, {})
             if isinstance(values, dict):
                 keys.update(k for k in values if isinstance(k, str)
