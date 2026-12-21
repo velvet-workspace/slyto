@@ -202,6 +202,59 @@ def experimental_history(roots):
     return rows
 
 
+def experimental_component_inventory(roots):
+    """Verified native official MCP identities, distinct from stable slicer versions."""
+    targets={}
+    for root in roots:
+        for path in sorted(root.glob("*/receipts.jsonl")):
+            try:
+                entries=[json.loads(line) for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+                versions={x["result"]["native"]["version"] for x in entries if x.get("tool")=="read" and x.get("args",{}).get("action")=="app_state" and x.get("result",{}).get("native",{}).get("ready") and x["result"]["native"].get("version")}
+                if len(versions)!=1:continue
+                version=next(iter(versions));rows=targets.setdefault(version,{})
+                def add(key,direction):
+                    row=rows.setdefault(key,{"key":key,"kind":"setting" if key.startswith("setting:") else "native_function","read_verified":False,"control_verified":False})
+                    row[direction+"_verified"]=True
+                def items(data,scope,direction,wanted=None):
+                    for item in data.get("items",[]):
+                        k=item.get("key")
+                        if not isinstance(k,str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*",k) or _EXCLUDED.search(k):continue
+                        if wanted is not None and k not in wanted:continue
+                        if item.get("value") is None and item.get("effective") is None:continue
+                        add("setting:"+scope+"/"+k,direction)
+                for x in entries:
+                    a=x.get("args",{});r=x.get("result",{});action=a.get("action");n=r.get("native",{})
+                    if x.get("tool")=="read" and r.get("status")=="ok":
+                        category=a.get("category","process")
+                        if action=="settings_list" and category in {"process","printer","filament"}:items(n,category,"read")
+                        elif action=="settings_get":
+                            scope="object" if a.get("target")=="object" else category
+                            items(n,scope,"read",set(a.get("keys",[])))
+                        elif action in {"project_get_settings","plate_get_settings"}:items(n,"project" if action=="project_get_settings" else "plate","read",set(a.get("keys",[])))
+                        elif action=="object_list" and n.get("plates"):
+                            objects=[o for p in n["plates"] for o in p.get("objects",[])]
+                            if any("name" in o for o in objects):add("native:object.name","read")
+                            if any("size" in o or "bbox" in o for o in objects):add("native:object.geometry","read")
+                            if any(isinstance(o.get("parts"),list) and o["parts"] for o in objects):add("native:object.parts","read")
+                            if any(isinstance(o.get("instances"),list) and o["instances"] for o in objects):add("native:object.instances","read")
+                        elif action=="plate_list" and n.get("items"):
+                            if any("name" in o for o in n["items"]):add("native:plate.name","read")
+                            if any("locked" in o for o in n["items"]):add("native:plate.locked","read")
+                        elif action=="preset_list" and isinstance(n.get("items"),list):add("native:preset.list."+category,"read")
+                    elif x.get("tool")=="write" and r.get("status")=="verified" and isinstance(n.get("readback"),dict):
+                        if action=="settings_set":
+                            for direction in ("read","control"):items(n["readback"],"process",direction,set(a.get("values",{})))
+                        elif action in {"object_rename","plate_rename","plate_lock"}:
+                            key={"object_rename":"native:object.name","plate_rename":"native:plate.name","plate_lock":"native:plate.locked"}[action]
+                            for direction in ("read","control"):add(key,direction)
+                    elif x.get("tool")=="slice" and r.get("status")=="verified" and r.get("printer_sent") is False:
+                        artifact=r.get("artifact",{});f=Path(artifact.get("path",""))
+                        if f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest()==artifact.get("sha256"):
+                            add("native:plate.slice","control");add("native:project.export.gcode","control");add("native:plate.slice.statistics","read")
+            except (OSError,ValueError,KeyError,TypeError,AttributeError):continue
+    return {version:sorted(rows.values(),key=lambda r:r["key"]) for version,rows in targets.items() if rows}
+
+
 def coverage(service, operations, args):
     jsonschema.validate(args, QUERY_SCHEMA)
     view = args.get("view","summary")
@@ -273,6 +326,17 @@ def coverage(service, operations, args):
             settings=[{"key":k,"mapping":"source" if entry else "runtime","read":"verified" if k in read else "mapped",
                        "write":"partial" if k in write and k in failed else "verified" if k in write else "failed" if k in failed else "mapped"} for k in sorted(keys)]
             return {"status":"ok","view":view,"target":summary,**page(settings)}
+    for version,components in experimental_component_inventory([service.workspace]+service.evidence_roots).items():
+        sid="orca-official-experimental:"+version
+        if args.get("slicer_id") and args["slicer_id"]!=sid:continue
+        c={"exposed":len(components),"read_verified":sum(x["read_verified"] for x in components),"control_verified":sum(x["control_verified"] for x in components)}
+        settings=[x for x in components if x["kind"]=="setting"]
+        row={"slicer_id":sid,"name":"OrcaSlicer (official experimental)","version":version,"components":c,"inventory_complete":False,
+             "settings":{"read_verified":sum(x["read_verified"] for x in settings),"write_verified":sum(x["control_verified"] for x in settings)},
+             "operations":{"with_evidence":sum(x["kind"]!="setting" for x in components)}}
+        summaries.append(row)
+        if view=="components":return {"status":"ok","view":view,"target":row,**page(components)}
+        if view in {"operations","settings"}:raise ValueError("Use component detail for official experimental native evidence")
     if args.get("slicer_id") and not summaries:
         raise ValueError("Unknown slicer installation")
     return {"status":"ok","view":view,"scope":"exact installed IDs/versions; components are the primary coverage metric; legacy operation/settings fields are diagnostic compatibility only",

@@ -102,3 +102,15 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(sum(r["read_verified"] for r in rows),1)
         self.assertEqual(sum(r["control_verified"] for r in rows),1)
         self.assertEqual(len({r["key"] for r in rows}),2)
+
+    def test_experimental_component_dedup_and_scope(self):
+        from universal_slicer.coverage import experimental_component_inventory
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);q=root/"alpha-fixture";q.mkdir()
+            state={"tool":"read","args":{"action":"app_state"},"result":{"status":"ok","native":{"ready":True,"version":"test"}}}
+            get={"tool":"read","args":{"action":"settings_list","category":"process"},"result":{"status":"ok","native":{"items":[{"key":"wall_loops","value":"4"}]}}}
+            write={"tool":"write","args":{"action":"settings_set","values":{"wall_loops":4}},"result":{"status":"verified","native":{"readback":{"items":[{"key":"wall_loops","value":"4"}]}}}}
+            (q/"receipts.jsonl").write_text("\n".join(json.dumps(x) for x in [state,get,get,write]),encoding="utf-8")
+            rows=experimental_component_inventory([root,root])["test"]
+            self.assertEqual(len(rows),1)
+            self.assertTrue(rows[0]["read_verified"] and rows[0]["control_verified"])

@@ -2,20 +2,24 @@
 from __future__ import annotations
 import json, math, pathlib, subprocess, time, urllib.request, urllib.error
 from .providers import digest
+from .source_settings import _EXCLUDED
 
 PROTOCOL = "2025-11-25"
-READ = {"app_state", "object_list", "plate_list", "filament_list", "settings_get", "plate_slice_stats"}
-WRITE = {"project_import", "settings_set"}
+READ = {"app_state", "object_list", "plate_list", "filament_list", "settings_get", "plate_slice_stats", "settings_list", "settings_list_pages", "project_get_settings", "plate_get_settings", "preset_list"}
+WRITE = {"project_import", "settings_set", "object_rename", "plate_rename", "plate_lock"}
 def schema(name, description, properties, required):
     return {"name":name,"description":description,"inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":False},
             "outputSchema":{"type":"object","required":["status"],"additionalProperties":True},
             "annotations":{"readOnlyHint":name.endswith("_read"),"destructiveHint":False,"openWorldHint":False}}
 DEFINITIONS = [
     schema("orca_experimental_read","Read the opt-in live experimental Orca instance; native estimates, not actual printing.",
-           {"action":{"enum":sorted(READ)},"keys":{"type":"array","items":{"type":"string"},"maxItems":200},"category":{"enum":["process","printer","filament"]}},["action"]),
+           {"action":{"enum":sorted(READ)},"keys":{"type":"array","items":{"type":"string"},"maxItems":200},"category":{"enum":["process","printer","filament","object","region"]},
+            "detail":{"type":"boolean"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":500},
+            "plate":{"type":"integer","minimum":0},"object":{"type":"integer","minimum":0},"target":{"enum":["global","object"]}},["action"]),
     schema("orca_experimental_write","Import a workspace model or change process settings on the isolated live experimental Orca instance.",
            {"action":{"enum":sorted(WRITE)},"paths":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"string"}},
-            "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean"]}}},["action"]),
+            "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean"]}},
+            "object":{"type":"integer","minimum":0},"plate":{"type":"integer","minimum":0},"name":{"type":"string","minLength":1,"maxLength":128},"locked":{"type":"boolean"}},["action"]),
     schema("orca_experimental_slice","Slice the selected active plate, obtain native estimates, and export fresh G-code. Never sends to a printer.",
            {"output":{"type":"string"}},["output"]),
 ]
@@ -99,11 +103,45 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
         if self._binding()!=self.identity: raise ValueError("Experimental process identity changed")
         if name=="orca_experimental_read":
             action=a["action"]; args={}
+            def require_allowed(allowed):
+                if set(a)-({"action"} | set(allowed)):raise ValueError("Unexpected read arguments")
+            def keys():
+                if not a.get("keys") or any(_EXCLUDED.search(k) for k in a["keys"]):raise ValueError("Explicit nonsensitive setting keys required")
+                return a["keys"]
             if action=="settings_get":
-                if not a.get("keys"): raise ValueError("Explicit setting keys required")
-                args={"type":a.get("category","process"),"keys":a["keys"]}
-            elif set(a)!={"action"}: raise ValueError("Unexpected read arguments")
+                require_allowed({"keys","category","target","object"})
+                category=a.get("category","process")
+                if category not in {"process","printer","filament"}:raise ValueError("Invalid preset category")
+                args={"type":category,"keys":keys()}
+                if a.get("target","global")=="object":
+                    if category!="process" or "object" not in a:raise ValueError("Explicit process object required")
+                    args.update(target="object",object=a["object"])
+                elif "object" in a:raise ValueError("Object requires object target")
+            elif action=="settings_list":
+                require_allowed({"category","offset","limit"})
+                category=a.get("category","process")
+                args={"type":category,"offset":a.get("offset",0),"limit":a.get("limit",100)}
+            elif action=="settings_list_pages":
+                require_allowed({"category"});args={"type":a.get("category","process")}
+            elif action=="preset_list":
+                require_allowed({"category","offset","limit"})
+                category=a.get("category","process")
+                if category not in {"process","printer","filament"}:raise ValueError("Invalid preset category")
+                args={"type":category,"offset":a.get("offset",0),"limit":a.get("limit",100)}
+            elif action in {"project_get_settings","plate_get_settings"}:
+                require_allowed({"keys"} | ({"plate"} if action=="plate_get_settings" else set()))
+                args={"keys":keys(),"include_meta":False}
+                if action=="plate_get_settings":
+                    if "plate" not in a:raise ValueError("Explicit plate required")
+                    args["plate"]=a["plate"]
+            elif action=="object_list":
+                require_allowed({"detail","offset","limit","plate"})
+                args={k:a[k] for k in ("detail","offset","limit","plate") if k in a}
+            elif set(a)!={"action"}:raise ValueError("Unexpected read arguments")
             data=self._call(action,args)
+            if action in {"settings_list","settings_get","project_get_settings","plate_get_settings"}:
+                if not isinstance(data.get("items"),list):raise ValueError("Native setting values missing")
+                data=dict(data,items=[x for x in data["items"] if isinstance(x.get("key"),str) and not _EXCLUDED.search(x["key"])])
             return {"status":"ok","native":data,"method":"official_orca_experimental_live"}
         if name=="orca_experimental_write":
             action=a["action"]
@@ -119,6 +157,20 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
                 read=self._call("settings_get",{"type":"process","keys":list(values)})
                 found={x["key"]:x["value"] for x in read["items"]}
                 if any(str(found.get(k))!=str(v) for k,v in values.items()): raise ValueError("Native setting readback mismatch")
+                data={"change":data,"readback":read}
+            elif action=="object_rename" and set(a)=={"action","object","name"}:
+                data=self._call(action,{"object":a["object"],"name":a["name"],"silent":True})
+                read=self._call("object_list",{"detail":True})
+                objects=[o for plate in read.get("plates",[]) for o in plate.get("objects",[])]+read.get("outside",[])
+                if not any(o.get("index")==a["object"] and o.get("name")==a["name"] for o in objects):raise ValueError("Native object rename readback mismatch")
+                data={"change":data,"readback":read}
+            elif action in {"plate_rename","plate_lock"} and set(a)==({"action","plate","name"} if action=="plate_rename" else {"action","plate","locked"}):
+                field="name" if action=="plate_rename" else "locked"
+                args={"plate":a["plate"],field:a[field]}
+                if action=="plate_rename":args["silent"]=True
+                data=self._call(action,args)
+                read=self._call("plate_list",{})
+                if not any(o.get("index")==a["plate"] and o.get(field)==a[field] for o in read.get("items",[])):raise ValueError("Native plate readback mismatch")
                 data={"change":data,"readback":read}
             else: raise ValueError("Unexpected write arguments")
             return {"status":"verified","native":data,"method":"official_orca_experimental_live"}

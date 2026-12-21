@@ -50,7 +50,7 @@ Normal use does not require an experimental Orca installation. The optional adap
 slyto --workspace PATH --orca-experimental-datadir DATADIR --orca-experimental-binary EXE --orca-experimental-sha256 SHA256
 ```
 
-The app is a single mutable live session: use one controlling client. Supported alpha actions are app/object/plate/filament state, explicit settings readback, process settings edits, workspace model import, native slice/statistics and fresh G-code export. No printer dispatch. Only native estimates and artifact hashes are verified; this is not independent G-code safety validation or full native API coverage.
+The app is a single mutable live session: use one controlling client. Supported alpha actions include paginated native process/printer/filament values, object and effective object settings, detailed parts/instances, project and plate setting readback, preset discovery, verified object/plate control where qualified, plus the existing import, process edits and native slice/export. The official experimental version is counted separately; eligible object/region catalogs alone are not verified controls. No printer dispatch. Only native estimates and artifact hashes are verified; this is not independent G-code safety validation or full native API coverage.
 
 ## Live coverage tracking
 
@@ -68,16 +68,17 @@ Each unique native component is counted once per exact installed slicer version.
 
 | Slicer | Version | Components exposed | Read verified | Control verified |
 |---|---|---:|---:|---:|
-| Anycubic Slicer Next | 2.0.0.7 | 280 | 273 | 119 |
-| Bambu Studio | 02.09.02.65 | 581 | 542 | 185 |
-| ElegooSlicer | 1.5.3.5 | 141 | 134 | 80 |
+| Anycubic Slicer Next | 2.0.0.7 | 9 | 2 | 7 |
+| Bambu Studio | 02.09.02.65 | 566 | 542 | 35 |
+| ElegooSlicer | 1.5.3.5 | 9 | 2 | 7 |
 | Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
 | OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
-| OrcaSlicer | 2.5.2 | 682 | 653 | 184 |
-| PrusaSlicer | 2.9.7 | 235 | 228 | 64 |
-| QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
-| QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
-| Snapmaker Orca | 2.4.2 | 560 | 519 | 193 |
+| OrcaSlicer | 2.5.2 | 682 | 653 | 66 |
+| OrcaSlicer (official experimental) | 02.08.01.55 | 811 | 809 | 6 |
+| PrusaSlicer | 2.9.7 | 235 | 219 | 7 |
+| QIDI Studio | 02.07.01.57 | 9 | 2 | 7 |
+| QIDI Studio | 02.07.02.73 | 499 | 492 | 7 |
+| Snapmaker Orca | 2.4.2 | 544 | 519 | 61 |
 
 Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.
 

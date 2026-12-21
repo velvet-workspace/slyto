@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a12 - Official Orca experimental MCP coverage
+
+- Adopt official native MCP settings list, preset discovery, object detail, effective object settings, project and plate settings, qualified object/plate controls under the four Slyto tools.
+- Report exact official experimental version 02.08.01.55 separately: 811 exposed, 809 read, 6 control. Source-only eligible scopes excluded. No physical printing.
+
 ## 0.3.0a11 - Prusa native settings and coverage identity audit
 
 - Verified 26 additional PrusaSlicer 2.9.7 settings over the Slyto facade with native saved profile reopen and source preservation.
