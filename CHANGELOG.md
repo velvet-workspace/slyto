@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a21 Ã¢â‚¬â€ Dagu native coverage increment
+
+- Native resolved Process profile copy and readback: 174 additional verified setting keys across exact installed versions, with failures retained separately.
+- Regenerated aggregate README coverage from the deployed MCP. No physical printer dispatch.
+
 ## 0.3.0a20 â€” Dagu native coverage increment
 
 - Native resolved Process profile copy and readback: 170 additional verified setting keys across exact installed versions, with failures retained separately.
