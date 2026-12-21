@@ -31,7 +31,7 @@ class SliceCraft:
             [str(self.path), *command],
             input=json.dumps(payload) if payload is not None else None,
             text=True, encoding="utf-8", errors="replace", capture_output=True,
-            timeout=120, check=False,
+            timeout=120, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         try:
             result = json.loads(cp.stdout)

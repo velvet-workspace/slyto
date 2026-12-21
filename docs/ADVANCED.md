@@ -1,0 +1,24 @@
+# Advanced reference
+
+Saved-project editing, native slicing, G-code and native print estimates are supported as documented by the runtime registry. Live GUI support is version-specific. A physical print is not part of the default deployment. Optional SliceCraft integration uses `--slicecraft-cli PATH` and is not bundled. Existing integrations can use `--legacy-tools` temporarily.
+
+## Experimental Orca live adapter (optional)
+
+Normal use does not require an experimental Orca installation. The optional adapter accesses official experimental native loopback MCP capabilities for testing and adoption, with explicit binary and SHA-256 pin.
+
+```sh
+slyto --workspace PATH --orca-experimental-datadir DATADIR --orca-experimental-binary EXE --orca-experimental-sha256 SHA256
+```
+
+The app is a single mutable live session: use one controlling client. Supported alpha actions include paginated native process/printer/filament values, object and effective object settings, detailed parts/instances, project and plate setting readback, preset discovery, verified object/plate control where qualified, plus the existing import, process edits and native slice/export. The official experimental version is counted separately; eligible object/region catalogs alone are not verified controls. No printer dispatch. Only native estimates and artifact hashes are verified; this is not independent G-code safety validation or full native API coverage.
+
+## Live coverage tracking
+
+Use `read` with `{"operation":"coverage","arguments":{}}` for a live exact-version summary.
+
+The default inventory selects the newest known numeric installed release per slicer product. Older or unversioned duplicates are listed separately as legacy; raw discovery and exact slicer ID queries retain access. Pass `include_legacy: true` to return all installed versions. Experimental versions remain individually identified. Selection is not an upstream release check and does not transfer native proof between versions.
+Pass `view: "operations"` or `view: "settings"` and a discovered `slicer_id` for per-operation/per-key states; `query`, `offset` and `limit` filter and paginate. `view: "official"` exposes the source-only official Orca command inventory. This is not a claim of installed execution parity.
+
+For a migration, run Slyto with repeatable `--evidence-root PATH` options pointing to trusted prior local workspaces. The service reads their receipts without rewriting historical files and matches exact installation IDs and versions. Keep the original files available; relocated copies without a matching original are rejected. Local workspaces, journals and raw project values are not published. Coverage summaries are read-only and remain under the four-tool interface.
+
+To regenerate the table before a release, save the local `read.coverage` summary as JSON, then run `python packaging/update_coverage_readme.py path/to/summary.json`. Only aggregate counts are written to the public README. Generate from the canonical local MCP with its stock receipt workspace and experimental evidence roots; an isolated experimental session is not a substitute for the stock coverage snapshot.

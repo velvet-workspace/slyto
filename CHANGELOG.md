@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.0a29 - Native multipreset Process controls
+
+- Native multi-preset Process control using existing native profile and official scoped setting writers, verified changed settings and exact source/fixture restoration. New verified control delta by installation: {'anycubic-slicer-next-d78a4852': 11, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 42, 'flash-studio-desktop-f485f4ba': 72, 'orcaslicer-d15e9367': 3, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 5, 'snapmaker-orca-51a51e71': 30, 'orca-official-experimental:02.08.01.55': 13}. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1884}. No physical printing, no new slicing engine.
+
+## 0.3.0a28 - Flash native Process profile controls
+
+- Flash Studio Desktop 1.7.25: reuse existing native CLI and Process profile copy implementation. Verified 87 changed Process keys through the installed engine, preserves original profile/model and unrelated eligible keys; Flash coverage {'exposed': 364, 'read_verified': 364, 'control_verified': 87}. Saved 3MF export remains unsupported (native crash); no GUI or physical printing claim.
+
+## 0.3.0a27 - Native scoped Process batches
+
+- Expanded native Orca height-range numeric and scoped boolean Process control via live Slyto, verified change and restored inherited values in QA; new 132, qualified {'height_range': 98, 'object': 17, 'part': 17}, {'exposed': 1493, 'read_verified': 1491, 'control_verified': 476}. No physical print.
+
+## 0.3.0a26 - Native height range Process controls
+
+- Native height range creation, settings reads and scoped writes with explicit coordinates and inherited reset; verified {'range_read': 184, 'range_control': 3, 'range_lifecycle': 1}, {'exposed': 1493, 'read_verified': 1491, 'control_verified': 344}. Range removed after isolated QA. No physical print.
+
+## 0.3.0a25 - Native scoped Process batches
+
+- Expanded native Orca scoped numeric Process control via live Slyto, verified change and restored inherited values in QA; new 224, qualified {'object': 143, 'part': 81}, {'exposed': 1308, 'read_verified': 1306, 'control_verified': 340}. No physical print.
+
+## 0.3.0a24 - Native scoped Process controls
+
+- Native Orca object and part setting overrides, exact scope and provenance checks, null reset restoring inherited values; verified {'object': 3, 'part': 3}, {'exposed': 1308, 'read_verified': 1306, 'control_verified': 116}. No physical print.
+
+## 0.3.0a23 - Headless Windows runtime
+
+- Prevent console windows from native subprocesses, discovery, live bridge, gcode slicing and UI automation helpers without disabling slicer GUIs.
+- Add a file-logged HTTP-only headless launcher for interactive Windows scheduled tasks.
+
 ## 0.3.0a22 - Reuse native official Orca scope operations
 
 - Reuse official settings_get directly for object and part overrides; explicit indices, effective values and provenance. Scoped writes and height-range remain unqualified; the isolated app reported a pending compatibility dialog. Existing global write is unchanged. Exact official version 02.08.01.55: {'exposed': 1308, 'read_verified': 1306, 'control_verified': 110}; stock coverage unchanged. No physical print.

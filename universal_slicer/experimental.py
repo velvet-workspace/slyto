@@ -6,7 +6,7 @@ from .source_settings import _EXCLUDED
 
 PROTOCOL = "2025-11-25"
 READ = {"app_state", "object_list", "plate_list", "filament_list", "settings_get", "plate_slice_stats", "settings_list", "settings_list_pages", "project_get_settings", "plate_get_settings", "preset_list"}
-WRITE = {"project_import", "settings_set", "object_rename", "plate_rename", "plate_lock"}
+WRITE = {"project_import", "settings_set", "object_rename", "plate_rename", "plate_lock", "object_set_height_ranges"}
 def schema(name, description, properties, required):
     return {"name":name,"description":description,"inputSchema":{"type":"object","properties":properties,"required":required,"additionalProperties":False},
             "outputSchema":{"type":"object","required":["status"],"additionalProperties":True},
@@ -15,11 +15,11 @@ DEFINITIONS = [
     schema("orca_experimental_read","Read the opt-in live experimental Orca instance; native estimates, not actual printing.",
            {"action":{"enum":sorted(READ)},"keys":{"type":"array","items":{"type":"string"},"maxItems":200},"category":{"enum":["process","printer","filament","object","region"]},
             "detail":{"type":"boolean"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":500},
-            "plate":{"type":"integer","minimum":0},"object":{"type":"integer","minimum":0},"target":{"enum":["global","object","part"]},"part":{"type":"integer","minimum":0}},["action"]),
+            "plate":{"type":"integer","minimum":0},"object":{"type":"integer","minimum":0},"target":{"enum":["global","object","part","height_range"]},"part":{"type":"integer","minimum":0},"min_z":{"type":"number","minimum":0},"max_z":{"type":"number","minimum":0}},["action"]),
     schema("orca_experimental_write","Import a workspace model or change process settings on the isolated live experimental Orca instance.",
            {"action":{"enum":sorted(WRITE)},"paths":{"type":"array","minItems":1,"maxItems":16,"items":{"type":"string"}},
-            "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean"]}},
-            "object":{"type":"integer","minimum":0},"plate":{"type":"integer","minimum":0},"name":{"type":"string","minLength":1,"maxLength":128},"locked":{"type":"boolean"}},["action"]),
+            "values":{"type":"object","minProperties":1,"maxProperties":200,"additionalProperties":{"type":["string","number","boolean","null"]}},
+            "object":{"type":"integer","minimum":0},"target":{"enum":["global","object","part","height_range"]},"part":{"type":"integer","minimum":0},"min_z":{"type":"number","minimum":0},"max_z":{"type":"number","minimum":0},"plate":{"type":"integer","minimum":0},"name":{"type":"string","minLength":1,"maxLength":128},"locked":{"type":"boolean"},"ranges":{"type":"array","maxItems":100,"items":{"type":"object","additionalProperties":False,"required":["min_z","max_z"],"properties":{"min_z":{"type":"number","minimum":0},"max_z":{"type":"number","minimum":0}}}}},["action"]),
     schema("orca_experimental_slice","Slice the selected active plate, obtain native estimates, and export fresh G-code. Never sends to a printer.",
            {"output":{"type":"string"}},["output"]),
 ]
@@ -54,7 +54,7 @@ if(-not ($l | Where-Object {$_.OwningProcess -eq $v.pid -and $_.LocalAddress -eq
 if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener'}
 @{pid=$p.Id;path=$p.Path;start=$p.StartTime.ToUniversalTime().Ticks;session=$p.SessionId}|ConvertTo-Json -Compress
 """
-        proc=subprocess.run(["powershell","-NoProfile","-NonInteractive","-Command",script],input=json.dumps({"pid":pid,"port":port}),text=True,encoding="utf-8",capture_output=True,check=True,timeout=15)
+        proc=subprocess.run(["powershell","-NoProfile","-NonInteractive","-Command",script],input=json.dumps({"pid":pid,"port":port}),text=True,encoding="utf-8",capture_output=True,check=True,timeout=15,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
         process=json.loads(proc.stdout)
         if pathlib.Path(process["path"]).resolve()!=self.binary or process["session"]<1:
             raise ValueError("Experimental live process mismatch")
@@ -106,7 +106,7 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
         if target not in fields:raise ValueError("Unsupported setting target")
         supplied=set(a)&{"object","part","min_z","max_z"}
         if supplied!=fields[target]:raise ValueError("Explicit exact native scope coordinates required")
-        if target=="height_range" and not (0<=a["min_z"]<a["max_z"]):raise ValueError("Invalid height range")
+        if target=="height_range" and not (math.isfinite(a["min_z"]) and math.isfinite(a["max_z"]) and 0<=a["min_z"]<a["max_z"]):raise ValueError("Invalid height range")
         return {"target":target,**{k:a[k] for k in supplied}} if target!="global" else {}
     def run(self, name, a):
         if self._binding()!=self.identity: raise ValueError("Experimental process identity changed")
@@ -118,7 +118,7 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
                 if not a.get("keys") or any(_EXCLUDED.search(k) for k in a["keys"]):raise ValueError("Explicit nonsensitive setting keys required")
                 return a["keys"]
             if action=="settings_get":
-                require_allowed({"keys","category","target","object","part"})
+                require_allowed({"keys","category","target","object","part","min_z","max_z"})
                 category=a.get("category","process")
                 if category not in {"process","printer","filament"}:raise ValueError("Invalid preset category")
                 scope=self._scope(a)
@@ -158,12 +158,35 @@ if($l | Where-Object {$_.LocalAddress -ne '127.0.0.1'}){throw 'Nonlocal listener
                 data=self._call(action,{"paths":[str(p) for p in paths]})
                 if data.get("added")!=len(paths) or before!=[digest(p) for p in paths]:
                     raise ValueError("Import could not be verified")
-            elif action=="settings_set" and set(a)=={"action","values"}:
+            elif action=="settings_set" and set(a)<={"action","values","target","object","part","min_z","max_z"}:
                 values=a["values"]
-                data=self._call(action,{"type":"process","values":values})
-                read=self._call("settings_get",{"type":"process","keys":list(values)})
-                found={x["key"]:x["value"] for x in read["items"]}
-                if any(str(found.get(k))!=str(v) for k,v in values.items()): raise ValueError("Native setting readback mismatch")
+                if any(_EXCLUDED.search(k) for k in values):raise ValueError("Sensitive setting keys excluded")
+                scope=self._scope(a)
+                if not scope and any(v is None for v in values.values()):raise ValueError("Global reset not enabled")
+                data=self._call(action,{"type":"process","values":values,**scope})
+                read=self._call("settings_get",{"type":"process","keys":list(values),**scope})
+                found={x["key"]:x for x in read["items"]}
+                def same(k,v):
+                    if k not in found:return False
+                    row=found[k]
+                    if v is None:return row.get("value") is None and row.get("source")!=scope.get("target")
+                    if row.get("value") is None or str(row["value"])!=str(v):return False
+                    return not scope or (row.get("source")==scope["target"] and str(row.get("effective"))==str(v))
+                if not all(same(k,v) for k,v in values.items()):raise ValueError("Native setting readback mismatch")
+                data={"change":data,"readback":read}
+            elif action=="object_set_height_ranges" and set(a)=={"action","object","ranges"}:
+                ranges=sorted(a["ranges"],key=lambda r:r["min_z"])
+                if any(not (math.isfinite(r["min_z"]) and math.isfinite(r["max_z"]) and 0<=r["min_z"]<r["max_z"]) for r in ranges) or any(x["max_z"]>y["min_z"] for x,y in zip(ranges,ranges[1:])):
+                    raise ValueError("Explicit nonoverlapping height ranges required")
+                data=self._call(action,{"object":a["object"],"ranges":ranges})
+                read=self._call("object_list",{"detail":True})
+                objects=[o for plate in read.get("plates",[]) for o in plate.get("objects",[])]+read.get("outside",[])
+                selected=[o for o in objects if o.get("index")==a["object"]]
+                if not selected:raise ValueError("Object missing from readback")
+                found=sorted((r["min_z"],r["max_z"]) for r in selected[0].get("layer_config_ranges",[]))
+                wanted=[(r["min_z"],r["max_z"]) for r in ranges]
+                if len(found)!=len(wanted) or any(not (math.isclose(x[0],y[0],rel_tol=0,abs_tol=1e-6) and math.isclose(x[1],y[1],rel_tol=0,abs_tol=1e-6)) for x,y in zip(found,wanted)):
+                    raise ValueError("Height range readback mismatch")
                 data={"change":data,"readback":read}
             elif action=="object_rename" and set(a)=={"action","object","name"}:
                 data=self._call(action,{"object":a["object"],"name":a["name"],"silent":True})
