@@ -24,7 +24,7 @@ Slyto is not another slicing engine. It is an integration layer that works with 
 
 ## How it works
 
-<img src="assets/slyto-workflow.svg" alt="AI client exchanges requests and results with Slyto, which routes supported operations to native slicers." width="960">
+<img src="assets/slyto-workflow-compact.svg" alt="AI client exchanges requests and results with Slyto, which routes supported operations to native slicers." width="960">
 
 Your MCP-compatible AI client sends requests to the local Slyto server. Slyto discovers the installed slicer, routes supported operations to its native implementation, and returns available results.
 
@@ -60,23 +60,28 @@ These are the current integration targets. More slicers and platform combination
 
 ## Development milestones
 
-Slyto is in public alpha. Completed milestones describe demonstrated capabilities, not full parity across every slicer.
+Slyto is in public alpha. Delivered milestones describe demonstrated capabilities, not full parity across every slicer.
 
-| Milestone | Status |
-| --- | --- |
-| Standalone MCP for native slicers | Delivered |
-| Unified interface: `read`, `write`, `slice`, `print` | Delivered; print is status-only |
-| Saved project and profile inspection, editing and native slicing | Delivered for qualified routes |
-| Native time/material estimates and export | Delivered for qualified routes |
-| Exact-version capability discovery and evidence-backed verification | Delivered |
-| Eight native slicer families with verified control routes | Delivered; partial support |
-| Native live settings and scoped object/part/height-range operations | In progress; qualified subset |
-| Complete Process setting coverage | In progress |
-| Broader printer/filament, model, plate, support, modifier, painting and undo/redo control | Planned / expanding |
-| Public release and installation experience | In preparation |
-| Physical print dispatch and job management | Planned; not currently verified |
+### 🟢 Delivered
 
-See the [development roadmap](docs/ROADMAP.md), [release history](CHANGELOG.md) and [public release checklist](docs/RELEASE_READINESS.md).
+- Standalone MCP for native slicers and a unified four-tool interface (physical printing is still status-only).
+- Saved project and profile inspection, editing and native slicing on qualified routes.
+- Native estimates of time and material, plus export on qualified routes.
+- Exact-version capability discovery and evidence-backed verification.
+- Verified native control routes across eight slicer families (partial support).
+
+### 🟠 In progress
+
+- Native live settings and scoped object, part and height-range operations.
+- Full coverage of Process settings across current stable slicers.
+- Public release preparation, including installation and onboarding.
+
+### ⚪ Planned / expanding
+
+- Broader printer and filament settings, model and plate operations, support, modifiers, painting and undo/redo.
+- Physical print dispatch and job management (not currently verified).
+
+[Detailed roadmap](docs/ROADMAP.md) · [Release history](CHANGELOG.md) · [Public release checklist](docs/RELEASE_READINESS.md)
 
 ## Get started
 
@@ -94,10 +99,10 @@ Or build from the repository with `pip install .`. Native slicers are installed 
 
 ### 2. Connect your MCP client
 
-| Transport | Configuration |
-| --- | --- |
-| Local stdio | Command: `slyto` (optionally `--workspace PATH`) |
-| Local Streamable HTTP | Run `slyto --http 13633`; connect to `http://127.0.0.1:13633/mcp`. |
+- **Local stdio:** run `slyto` (optionally `--workspace PATH`).
+- **Local Streamable HTTP:** run `slyto --http 13633`, then connect to:
+
+  `http://127.0.0.1:13633/mcp`
 
 HTTP binds to loopback. Do not forward it directly to the internet; remote access requires a separately secured connection. Use one controlling client for a mutable live GUI session.
 
@@ -113,14 +118,12 @@ Use the returned schemas to discover slicers (operation `slicers_discover`) and 
 
 ## Documentation
 
-| | |
-| --- | --- |
-| [Requirements and dependencies](docs/DEPENDENCIES.md) | Python, native slicers, optional components and build requirements |
-| [Advanced reference](docs/ADVANCED.md) | Compatibility, exact-version coverage queries and migration |
-| [Roadmap](docs/ROADMAP.md) · [Release readiness](docs/RELEASE_READINESS.md) | Delivered, in-progress and planned milestones |
-| [Use, limitations and local data](docs/USE_AND_SAFETY.md) | Local access, safe preparation and physical printing limitations |
-| [Changelog](CHANGELOG.md) | Release history |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | Contribute or report issues securely |
+- [Requirements and dependencies](docs/DEPENDENCIES.md): Python, native slicers, optional components and build requirements.
+- [Advanced reference](docs/ADVANCED.md): exact-version coverage queries and migration.
+- [Roadmap](docs/ROADMAP.md) · [Release readiness](docs/RELEASE_READINESS.md): milestone and release status.
+- [Use, limitations and local data](docs/USE_AND_SAFETY.md): local access, safe preparation and printing limitations.
+- [Changelog](CHANGELOG.md): release history.
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md): contributions and issue reporting.
 
 ## Licensing and attribution
 
