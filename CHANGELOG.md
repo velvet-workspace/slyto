@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0a1 — Slyto local four-tool API
+
+- Four public tools: read, write, slice, print; catalog retains original operation schemas and validation.
+- Built-in loopback Streamable HTTP plus stdio, with optional legacy-tool mode for old integrations.
+- Native print dispatch remains unavailable; print.status reports this explicitly.
+- Accept explicitly selected portable slicer folders independently of their directory names.
+- Standalone distribution build recipe and Slyto CLI.
+
 ## 0.2.5a1 — experimental Orca live adapter
 
 - Opt-in official native loopback read/write/slice adapter with exact binary pin and interactive process binding.
