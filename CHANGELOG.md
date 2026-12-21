@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a16 - Prusa and Flash Process coverage
+
+- PrusaSlicer 2.9.7: 120 newly verified Process controls on native saved INI copies, with native reopen and unrelated-value preservation.
+- Flash Studio Desktop 1.7.24: 235 original installed system Process preset values read through Slyto; live effective profile and control not yet verified.
+- Exact-version partial inventories; no physical printing.
+
 ## 0.3.0a15 - Process settings coverage increment
 
 - Process settings across native Orca and stock exact-version routes: 44 additional unique verified control identities, with native readback on isolated fixtures or project/profile copies. Prioritize all left-panel settings and modes; complete source inventory is not yet established. No physical printing.
