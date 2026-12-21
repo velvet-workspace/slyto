@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a24 - Native scoped Process controls
+
+- Native Orca object and part setting overrides, exact scope and provenance checks, null reset restoring inherited values; verified {'object': 3, 'part': 3}, {'exposed': 1308, 'read_verified': 1306, 'control_verified': 116}. No physical print.
+
 ## 0.3.0a23 - Headless Windows runtime
 
 - Prevent console windows from native subprocesses, discovery, live bridge, gcode slicing and UI automation helpers without disabling slicer GUIs.
