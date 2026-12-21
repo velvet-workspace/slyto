@@ -28,6 +28,8 @@ PRUSA298_PROCESS_PROPERTIES.update({'bottom_fill_pattern': {'enum': ['rectilinea
 PRUSA298_PROCESS_PROPERTIES.update({'automatic_extrusion_widths': {'type': 'boolean'}, 'automatic_infill_combination': {'type': 'boolean'}, 'only_one_perimeter_first_layer': {'type': 'boolean'}, 'scarf_seam_entire_loop': {'type': 'boolean'}, 'scarf_seam_on_inner_perimeters': {'type': 'boolean'}, 'scarf_seam_only_on_smooth': {'type': 'boolean'}, 'automatic_infill_combination_max_layer_height': {'oneOf': [{'type': 'number', 'minimum': 0}, {'type': 'string', 'pattern': '^[0-9]+(?:\\.[0-9]+)?%$'}]}, 'scarf_seam_length': {'type': 'number', 'minimum': 0}, 'scarf_seam_max_segment_length': {'type': 'number', 'minimum': 0.15}, 'scarf_seam_placement': {'enum': ['nowhere', 'contours', 'everywhere']}, 'scarf_seam_start_height': {'type': 'string', 'pattern': '^(?:100(?:\\.0+)?|[0-9]{1,2}(?:\\.[0-9]+)?)%$'}, 'toolchange_ordering': {'enum': ['optimized', 'cyclic']}})
 # Prusa 2.9.8 PrintConfig.cpp and TabPrint Advanced seam option (exact source blobs).
 PRUSA298_PROCESS_PROPERTIES.update({'seam_gap_distance': {'oneOf': [{'type': 'number'}, {'type': 'string', 'pattern': '^-?[0-9]+(?:\\.[0-9]+)?%$'}]}})
+# Exact Prusa 2.9.8 PrintConfig (coInt, min 0) and TabPrint Extruders.
+PRUSA298_PROCESS_PROPERTIES.update({'bed_temperature_extruder': {'type': 'integer', 'minimum': 0}})
 PROPERTIES.update(PRUSA298_PROCESS_PROPERTIES)
 CHANGES={"type":"object","properties":PROPERTIES,"additionalProperties":False,"minProperties":1}
 def parse(p):
