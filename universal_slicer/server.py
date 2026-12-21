@@ -94,6 +94,7 @@ def main(argv=None):
     parser.add_argument("--legacy-tools", action="store_true", help="Expose individual legacy tool names instead of four public tools")
     parser.add_argument("--slicecraft-cli")
     parser.add_argument("--discovery-root", action="append", default=[])
+    parser.add_argument("--evidence-root", action="append", default=[], help="Read historical receipts from this local workspace (repeatable)")
     parser.add_argument("--call", help="Use the same registry/service without stdio MCP")
     parser.add_argument("--input-file", help="JSON arguments for --call; '-' reads stdin")
     parser.add_argument("--orca-experimental-datadir")
@@ -104,7 +105,7 @@ def main(argv=None):
         parser.error("HTTP port must be 1024–65535")
     if args.http is not None and args.call:
         parser.error("--http and --call are mutually exclusive")
-    service = Service(args.workspace, args.slicecraft_cli, args.discovery_root)
+    service = Service(args.workspace, args.slicecraft_cli, args.discovery_root, args.evidence_root)
     experimental = (args.orca_experimental_datadir, args.orca_experimental_binary, args.orca_experimental_sha256)
     if any(experimental):
         if not all(experimental):

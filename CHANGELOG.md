@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0a2 — evidence-backed coverage
+
+- Read coverage summary and paginated operation, setting and official Orca source inventories without adding public tools.
+- Read-only historical evidence roots, original receipt validation, duplicate/conflict detection, exact native version evidence reuse.
+- Separate conservative native key read/write counts, failures and optional experimental journals.
+- Regenerate per-slicer release README table from the local aggregate summary.
+
 ## 0.3.0a1 — Slyto local four-tool API
 
 - Four public tools: read, write, slice, print; catalog retains original operation schemas and validation.

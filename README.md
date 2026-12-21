@@ -37,3 +37,36 @@ slyto --workspace PATH --orca-experimental-datadir DATADIR --orca-experimental-b
 ```
 
 The app is a single mutable live session: use one controlling client. Supported alpha actions are app/object/plate/filament state, explicit settings readback, process settings edits, workspace model import, native slice/statistics and fresh G-code export. No printer dispatch. Only native estimates and artifact hashes are verified; this is not independent G-code safety validation or full native API coverage.
+
+## Live coverage tracking
+
+Use `read` with `{"operation":"coverage","arguments":{}}` for a live exact-version summary.
+Pass `view: "operations"` or `view: "settings"` and a discovered `slicer_id` for per-operation/per-key states; `query`, `offset` and `limit` filter and paginate. `view: "official"` exposes the source-only official Orca command inventory. This is not a claim of installed execution parity.
+
+For a migration, run Slyto with repeatable `--evidence-root PATH` options pointing to trusted prior local workspaces. The service reads their receipts without rewriting historical files and matches exact installation IDs and versions. Keep the original files available; relocated copies without a matching original are rejected. Local workspaces, journals and raw project values are not published. Coverage summaries are read-only and remain under the four-tool interface.
+
+To regenerate the table before a release, save the local `read.coverage` summary as JSON, then run `python packaging/update_coverage_readme.py path/to/summary.json`. Only aggregate counts are written to the public README.
+
+<!-- SLYTO-COVERAGE-START -->
+## Verified coverage
+
+Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. A dash means no exact source settings catalog, not zero settings.
+
+| Slicer | Version | Operations with evidence | Verified / partial | Settings mapped | Values read | Writes verified |
+|---|---|---:|---:|---:|---:|---:|
+| Anycubic Slicer Next | 2.0.0.7 | 18/57 (31.6%) | 6 / 12 | — | — | — |
+| Bambu Studio | 02.09.02.65 | 18/57 (31.6%) | 13 / 5 | 749 | 540 | 11 |
+| ElegooSlicer | 1.5.3.5 | 18/57 (31.6%) | 7 / 11 | — | — | — |
+| Flash Studio Desktop | 1.7.24 | 0/57 (0.0%) | 0 / 0 | — | — | — |
+| OrcaSlicer | 2.4.2 | 16/57 (28.1%) | 7 / 9 | — | — | — |
+| OrcaSlicer | 2.5.2 | 39/57 (68.4%) | 24 / 15 | 948 | 651 | 38 |
+| PrusaSlicer | 2.9.7 | 17/57 (29.8%) | 6 / 11 | 545 | 217 | 0 |
+| QIDI Studio | 02.07.01.57 | 18/57 (31.6%) | 7 / 11 | — | — | — |
+| QIDI Studio | 02.07.02.73 | 19/57 (33.3%) | 6 / 13 | 692 | 490 | 0 |
+| Snapmaker Orca | 2.4.2 | 28/57 (49.1%) | 17 / 11 | 753 | 517 | 38 |
+
+Across installations: 41/57 implemented stock operations with evidence. 227 official Orca commands mapped from source; not a native verification count.
+- Optional experimental Orca 02.08.01.55: 3 operation families verified in local journals; separate from stock coverage.
+
+No physical printer dispatch is verified. Key-level read/write evidence is conservative and does not imply every value, scope, or dependency works. Live local results may exceed this release snapshot.
+<!-- SLYTO-COVERAGE-END -->

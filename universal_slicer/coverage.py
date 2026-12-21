@@ -1,0 +1,164 @@
+"""Evidence-backed local coverage, distinct from upstream source inventories."""
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+import hashlib
+import configparser
+import json
+import jsonschema
+
+from .source_settings import CATALOG_PATH, _safe_serialized_value
+from .generate_matrix import assess
+
+QUERY_SCHEMA = {"type":"object","properties":{
+    "slicer_id":{"type":"string"},"view":{"enum":["summary","operations","settings","official"]},
+    "query":{"type":"string","maxLength":120},"offset":{"type":"integer","minimum":0},
+    "limit":{"type":"integer","minimum":1,"maximum":100}},"additionalProperties":False}
+
+
+def setting_evidence(receipts, keys, workspace, declarations=None):
+    """Only explicit native value reads and verified requested writes count."""
+    reads, writes, failed = set(), set(), set()
+    for row in receipts:
+        name, v = row.get("tool"), row.get("result", {})
+        if name not in {"get_config_values","project_export_settings","profile_process_inspect",
+                        "profile_process_configure_copy","project_configure_copy"}:
+            continue
+        proof, _ = assess(row, workspace, source=name=="get_config_values")
+        if not proof:
+            continue
+        if proof.get("operation_verified"):
+            if name == "get_config_values":
+                reads.update(v.get("values", {}))
+            elif name == "project_export_settings":
+                reads.update(x["key"] for x in v.get("settings_readback", {}).get("settings", [])
+                             if x.get("native_readback") == "value_returned")
+                # A native export can prove more keys than the original selected
+                # readback page. Recheck the exact artifact hash, never source defaults.
+                if declarations and v.get("status")=="verified" and v.get("input_unchanged") is True:
+                    try:
+                        artifact=v["artifact"]
+                        path=Path(artifact["path"])
+                        raw=path.read_bytes()
+                        if hashlib.sha256(raw).hexdigest()==artifact["sha256"]:
+                            text=raw.decode("utf-8-sig")
+                            if path.suffix.lower()==".ini":
+                                parser=configparser.ConfigParser(interpolation=None,strict=False)
+                                parser.read_string("[native_profile]\n"+text)
+                                vals=dict(parser["native_profile"])
+                            else:
+                                vals=json.loads(text)
+                            if isinstance(vals,dict):
+                                reads.update(k for k in keys & vals.keys()
+                                             if _safe_serialized_value(vals[k],declarations[k]))
+                    except (OSError,ValueError,KeyError,TypeError,configparser.Error):
+                        pass
+            elif name in {"profile_process_inspect","profile_process_configure_copy"}:
+                reads.update(v.get("effective_values", {}))
+            if name in {"project_configure_copy","profile_process_configure_copy"} and v.get("requested_effects_verified") is True:
+                writes.update(set(v.get("requested_changes", {})) & set(v.get("applied_settings", {})))
+        elif proof.get("execution_attempted"):
+            failed.update(v.get("requested_changes", {}))
+    return reads & keys, writes & keys, failed & keys
+
+
+def experimental_history(roots):
+    """Historical alpha workflow journals, separate from stock target receipts."""
+    rows = []
+    for root in roots:
+        for path in sorted(root.glob("*/receipts.jsonl")):
+            try:
+                data = path.read_bytes()
+                entries = [json.loads(line) for line in data.decode("utf-8-sig").splitlines() if line.strip()]
+                states = [x["result"]["native"] for x in entries if x["tool"]=="read"
+                          and x["args"].get("action")=="app_state" and x["result"].get("status")=="ok"]
+                versions = {x.get("version") for x in states if x.get("ready")}
+                if len(versions)!=1 or None in versions:
+                    continue
+                verified = set()
+                for x in entries:
+                    v = x["result"]
+                    if x["tool"]=="read" and v.get("status")=="ok" and isinstance(v.get("native"),dict):
+                        verified.add("orca_experimental_read")
+                    if x["tool"]=="write" and v.get("status")=="verified" and v.get("native",{}).get("readback"):
+                        verified.add("orca_experimental_write")
+                    if x["tool"]=="slice" and v.get("status")=="verified" and v.get("printer_sent") is False:
+                        artifact = v.get("artifact",{})
+                        file = Path(artifact.get("path") or x["args"].get("output",""))
+                        if file.is_file() and hashlib.sha256(file.read_bytes()).hexdigest()==artifact.get("sha256"):
+                            verified.add("orca_experimental_slice")
+                rows.append({"version":next(iter(versions)), "operations":sorted(verified),
+                             "journal_sha256":hashlib.sha256(data).hexdigest(),
+                             "scope":"historical experimental journal; not stock slicer coverage"})
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+    return rows
+
+
+def coverage(service, operations, args):
+    jsonschema.validate(args, QUERY_SCHEMA)
+    view = args.get("view","summary")
+    if view in {"operations","settings"} and not args.get("slicer_id"):
+        raise ValueError("Select an exact slicer_id for detailed coverage")
+    names = {n for group in operations.values() for n in group}
+    # Alpha has its own exact version history, not stock operations.
+    stock_names = {n for n in names if not n.startswith("orca_experimental_")}
+    service.refresh_receipts()
+    inventory = service.discover() if service.inventory is None else service.inventory
+    sources = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["targets"]
+    official = json.loads(CATALOG_PATH.with_name("official-orca-command-map.json").read_text(encoding="utf-8"))
+    def page(rows):
+        query = args.get("query","").casefold()
+        rows = [x for x in rows if query in str(x.get("key",x.get("name",""))).casefold()]
+        offset, limit = args.get("offset",0), args.get("limit",50)
+        return {"total":len(rows),"rows":rows[offset:offset+limit],
+                "next_offset":offset+limit if offset+limit<len(rows) else None}
+    if view=="official":
+        return {"status":"ok","view":view,"scope":"source-only mapping; related operations are not parity",
+                **page([{"name":x["name"],"group":x["group"],"related_operations":x.get("related_existing_tools",[]),
+                         "status":"mapped"} for x in official["commands"]])}
+    summaries=[]
+    union=set()
+    for target in inventory["installations"]:
+        if args.get("slicer_id") and target["id"]!=args["slicer_id"]:
+            continue
+        cat=service.catalog(target["id"])
+        mapped={x["name"]:x for x in cat["tools"]+cat["additional_capabilities"]}
+        rows=[]
+        for name in sorted(stock_names):
+            x=mapped.get(name,{})
+            verification=x.get("verification_state")
+            state=("partial" if x.get("evidence") and (x.get("status")=="partial" or verification=="verified_with_failures")
+                   else "verified" if x.get("evidence") else "failed" if verification=="executed_failed" else "mapped")
+            rows.append({"name":name,"status":state,"evidence_count":len(x.get("evidence",[])),
+                         "failure_count":len(x.get("failed_attempts",[])), "scope":x.get("capability_scope","target_or_service"),
+                         "limitations":x.get("limitations",[])})
+        counts=Counter(x["status"] for x in rows)
+        union.update(x["name"] for x in rows if x["status"] in {"verified","partial"})
+        entry=next((x for x in sources.values() if (x["name"],x["version"])==(target["name"],target["version"])),None)
+        keys=set(entry["settings"]) if entry else set()
+        receipts=[r for r in service.receipts if (r.get("slicer_id"),r.get("version"))==(target["id"],target["version"])]
+        read,write,failed=setting_evidence(receipts,keys,service.workspace,entry["settings"] if entry else None)
+        summary={"slicer_id":target["id"],"name":target["name"],"version":target["version"],
+                 "operations":{"total":len(rows),**{k:counts[k] for k in ("verified","partial","failed","mapped")},
+                               "with_evidence":counts["verified"]+counts["partial"]},
+                 "settings":{"catalog_available":entry is not None,"mapped":len(keys) if entry else None,
+                             "read_verified":len(read),"write_verified":len(write),"write_failed":len(failed),
+                             "excluded":entry["excluded_key_count"] if entry else None}}
+        summaries.append(summary)
+        if view=="operations":
+            return {"status":"ok","view":view,"target":summary,**page(rows)}
+        if view=="settings":
+            settings=[{"key":k,"read":"verified" if k in read else "mapped",
+                       "write":"partial" if k in write and k in failed else "verified" if k in write else "failed" if k in failed else "mapped"} for k in sorted(keys)]
+            return {"status":"ok","view":view,"target":summary,**page(settings)}
+    if args.get("slicer_id") and not summaries:
+        raise ValueError("Unknown slicer installation")
+    return {"status":"ok","view":view,"scope":"exact installed IDs/versions; verified or partial evidence is not full GUI parity",
+            "stock_operations":len(stock_names),"distinct_operations_with_evidence":len(union),
+            "receipt_count":len(service.receipts),"receipt_issues":service.receipt_issues,
+            "official_source_commands":len(official["commands"]),
+            "installations":summaries,"experimental_history":experimental_history([service.workspace]+service.evidence_roots),
+            "limitations":["Unknown versions cannot inherit proof. Settings counts are conservative, process and saved-export scope only; not all values or GUI scopes.",
+                           "Physical printing unavailable. Noncallable/unmapped vendor functions are not included in the implemented-operation denominator."]}

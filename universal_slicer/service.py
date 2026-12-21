@@ -265,7 +265,7 @@ UNIVERSAL = [
 
 
 class Service:
-    def __init__(self, workspace: str, slicecraft: str | None = None, roots: list[str] | None = None):
+    def __init__(self, workspace: str, slicecraft: str | None = None, roots: list[str] | None = None, evidence_roots: list[str] | None = None):
         self.workspace = Path(workspace).expanduser().resolve()
         self.workspace.mkdir(parents=True, exist_ok=True)
         self.provider = SliceCraft(slicecraft)
@@ -288,13 +288,42 @@ class Service:
         self.receipts = []
         self.receipts_dir = self.workspace / "mcp-receipts"
         self.receipts_dir.mkdir(exist_ok=True)
-        for path in self.receipts_dir.glob("*.json"):
-            try:
-                receipt = json.loads(path.read_text(encoding="utf-8"))
-                if receipt.get("schema") == "velvetos.universal_slicer.receipt.v1":
-                    self.receipts.append(receipt)
-            except (OSError, ValueError):
-                continue
+        self.evidence_roots = [Path(x).expanduser().resolve() for x in (evidence_roots or [])]
+        self.refresh_receipts()
+
+    def refresh_receipts(self):
+        """Read authorized local receipt stores only; never rewrite historical receipts."""
+        found = {}
+        self.receipt_issues = {"invalid": 0, "duplicate": 0, "conflict": 0}
+        conflicts = set()
+        roots = list(dict.fromkeys([self.receipts_dir] + [p / "mcp-receipts" for p in self.evidence_roots]))
+        for root in roots:
+            for path in sorted(root.glob("*.json")):
+                try:
+                    row = json.loads(path.read_text(encoding="utf-8"))
+                    if row.get("schema") != "velvetos.universal_slicer.receipt.v1" or not isinstance(row.get("receipt_id"), str):
+                        raise ValueError("invalid receipt")
+                    original = Path(row["evidence_path"]).resolve()
+                    if original != path.resolve():
+                        if not any(original.is_relative_to(root) for root in [self.workspace]+self.evidence_roots):
+                            raise ValueError("receipt original outside authorized roots")
+                        if json.loads(original.read_text(encoding="utf-8")) != row:
+                            raise ValueError("receipt original mismatch")
+                    rid = row["receipt_id"]
+                    if rid in conflicts:
+                        continue
+                    if rid in found:
+                        if found[rid] != row:
+                            conflicts.add(rid)
+                            del found[rid]
+                            self.receipt_issues["conflict"] += 1
+                        else:
+                            self.receipt_issues["duplicate"] += 1
+                    else:
+                        found[rid] = row
+                except (OSError, ValueError, KeyError, TypeError):
+                    self.receipt_issues["invalid"] += 1
+        self.receipts = list(found.values())
 
     def tools(self) -> list[dict]:
         result = copy.deepcopy(UNIVERSAL)
@@ -327,7 +356,8 @@ class Service:
 
     def discover(self):
         self.inventory = discover(self.provider, self.roots)
-        enrich_native_version_evidence(self.inventory, self.workspace)
+        for root in [self.workspace]+self.evidence_roots:
+            enrich_native_version_evidence(self.inventory, root)
         (self.workspace / "installations.json").write_text(json.dumps(self.inventory, indent=2), encoding="utf-8")
         return self.inventory
 
@@ -453,6 +483,8 @@ class Service:
         retained = []
         if target and target.get("version", "unknown").lower() not in {"unknown", "unavailable", "unverified", "not_detected"}:
             for cached in self.receipts:
+                if cached.get("slicer_id") != target["id"] or cached.get("version") != target["version"]:
+                    continue
                 try:
                     current = json.loads(Path(cached["evidence_path"]).read_text(encoding="utf-8"))
                     keys = ("slicer_id", "version", "tool", "receipt_id")
@@ -512,7 +544,21 @@ class Service:
     def call(self, name, arguments):
         with self.lock:
             if name.startswith("orca_experimental_") and getattr(self, "experimental", None):
-                return self.experimental.run(name, arguments)
+                # Journal only completed native operations, bound to the app version.
+                journal = self.workspace / ("alpha-" + self.session_id) / "receipts.jsonl"
+                if not journal.exists():
+                    state = self.experimental.run("orca_experimental_read", {"action":"app_state"})
+                    native = state.get("native", {})
+                    if not native.get("ready") or not native.get("version"):
+                        raise ValueError("Cannot establish experimental app version")
+                    journal.parent.mkdir(exist_ok=True)
+                    journal.write_text(json.dumps({"tool":"read","args":{"action":"app_state"},
+                        "result":{"status":"ok","native":{"ready":True,"version":native["version"]}}})+"\n",encoding="utf-8")
+                result = self.experimental.run(name, arguments)
+                with journal.open("a", encoding="utf-8") as stream:
+                    stream.write(json.dumps({"tool":name.removeprefix("orca_experimental_"),
+                        "args":arguments,"result":result})+"\n")
+                return result
             return self._call(name, arguments)
 
     def _call(self, name, a):
