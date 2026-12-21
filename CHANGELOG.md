@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a4 â€” Dagu native coverage increment
+
+- Native saved-project write/readback: 351 additional verified setting keys across exact installed versions, with failures retained separately.
+- Regenerated aggregate README coverage from the deployed MCP. No physical printer dispatch.
+
 ## 0.3.0a3 — native setting verification increment
 
 - Six previously unverified process-setting writes each on OrcaSlicer 2.5.2, Bambu Studio 02.09.02.65 and Snapmaker Orca 2.4.2. Native project copy/reopen and requested readback passed via local four-tool MCP.
