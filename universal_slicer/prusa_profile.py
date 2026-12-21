@@ -34,8 +34,8 @@ def equivalent(actual,expected):
     except decimal.InvalidOperation:return False
 def configure(target,source,output,changes,workspace):
     jsonschema.validate(changes,CHANGES)
-    if native._target_mode(target)!="prusa" or target.get("version")!="2.9.7":
-        raise ValueError("Prusa saved profile write is currently qualified only for 2.9.7")
+    if native._target_mode(target)!="prusa" or target.get("version") not in {"2.9.7","2.9.8"}:
+        raise ValueError("Prusa saved profile write requires a qualified version")
     root=Path(workspace).resolve();src=Path(source).resolve(strict=True);out=Path(output).resolve()
     if src.suffix.lower()!=".ini" or out.suffix.lower()!=".ini" or not src.is_file() or src.stat().st_size>16*1024*1024:
         raise ValueError("Expected bounded native INI input and output")

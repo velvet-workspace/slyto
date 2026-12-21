@@ -55,6 +55,8 @@ The app is a single mutable live session: use one controlling client. Supported 
 ## Live coverage tracking
 
 Use `read` with `{"operation":"coverage","arguments":{}}` for a live exact-version summary.
+
+The default inventory selects the newest known numeric installed release per slicer product. Older or unversioned duplicates are listed separately as legacy; raw discovery and exact slicer ID queries retain access. Pass `include_legacy: true` to return all installed versions. Experimental versions remain individually identified. Selection is not an upstream release check and does not transfer native proof between versions.
 Pass `view: "operations"` or `view: "settings"` and a discovered `slicer_id` for per-operation/per-key states; `query`, `offset` and `limit` filter and paginate. `view: "official"` exposes the source-only official Orca command inventory. This is not a claim of installed execution parity.
 
 For a migration, run Slyto with repeatable `--evidence-root PATH` options pointing to trusted prior local workspaces. The service reads their receipts without rewriting historical files and matches exact installation IDs and versions. Keep the original files available; relocated copies without a matching original are rejected. Local workspaces, journals and raw project values are not published. Coverage summaries are read-only and remain under the four-tool interface.
@@ -71,14 +73,12 @@ Each unique native component is counted once per exact installed slicer version.
 | Anycubic Slicer Next | 2.0.0.7 | 280 | 273 | 119 |
 | Bambu Studio | 02.09.02.65 | 581 | 542 | 185 |
 | ElegooSlicer | 1.5.3.5 | 141 | 134 | 80 |
-| Flash Studio Desktop | 1.7.24 | 235 | 235 | 0 |
-| OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
-| OrcaSlicer | 2.5.2 | 682 | 653 | 184 |
+| Flash Studio Desktop | 1.7.25 | 235 | 235 | 0 |
+| OrcaSlicer | 2.5.4 | 648 | 648 | 0 |
 | OrcaSlicer (official experimental) | 02.08.01.55 | 811 | 809 | 110 |
-| PrusaSlicer | 2.9.7 | 236 | 228 | 184 |
-| QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
+| PrusaSlicer | 2.9.8 | 226 | 226 | 174 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
-| Snapmaker Orca | 2.4.2 | 560 | 519 | 193 |
+| Snapmaker Orca | 2.4.3 | 1 | 0 | 1 |
 
 Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.
 

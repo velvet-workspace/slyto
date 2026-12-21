@@ -209,14 +209,14 @@ def->min = 2;
 
     def test_exact_release_catalog_and_pagination(self):
         data = json.loads(catalog.CATALOG_PATH.read_text())
-        expected = {"orca": 966, "bambu": 765, "snapmaker": 770, "prusa": 566, "qidi": 708}
+        expected = {'bambu': 765, 'orca': 966, 'prusa': 566, 'qidi': 708, 'snapmaker': 770, 'orca254': 967, 'prusa298': 566, 'snapmaker243': 770}
         self.assertEqual({k: v["registered_key_count"] for k,v in data["targets"].items()}, expected)
-        self.assertEqual(sum(expected.values()), 3775)
+        self.assertEqual(sum(expected.values()), 6078)
         for slug, target in data["targets"].items():
             self.assertEqual(len(target["settings"]) + target["excluded_key_count"], expected[slug])
             self.assertTrue(target["git_blob"].startswith(catalog.SOURCES[slug][-1]))
             self.assertEqual(len(target["sha256"]), 64)
-            identity = {"id": slug, "name": target["name"], "version": target["version"], "family": "orca" if slug != "prusa" else "prusa"}
+            identity = {"id": slug, "name": target["name"], "version": target["version"], "family": "orca" if not slug.startswith("prusa") else "prusa"}
             first = catalog.query_settings(identity, {"limit": 7})
             second = catalog.query_settings(identity, {"offset": first["next_offset"], "limit": 7})
             self.assertEqual(first["status"], "ok")
