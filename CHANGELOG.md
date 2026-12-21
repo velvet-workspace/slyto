@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a35 - Stable native Process subsets
+
+- Qualified 19 additional stable native Process controls by isolating previously proven native values from mixed-result batches; no code duplication, exact saved readback, original inputs preserved, no unrequested effective changes. Per-target delta {'anycubic-slicer-next-d78a4852': 5, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 5, 'flash-studio-desktop-f485f4ba': 3, 'orcaslicer-d15e9367': 3, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 3, 'snapmaker-orca-51a51e71': 0, 'orca-official-experimental:02.08.01.55': 0}; total {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2442}. No physical print.
+
 ## 0.3.0a34 - Stable slicer native Process controls
 
 - Expanded all eight stable native slicer Process routes; existing profile writers, exact native saved readback and preserved original profiles. Delta {'anycubic-slicer-next-d78a4852': 15, 'bambu-studio-7d83e0b3': 21, 'elegooslicer-d1ef30cb': 15, 'flash-studio-desktop-f485f4ba': 54, 'orcaslicer-d15e9367': 19, 'prusaslicer-5bb7965b': 12, 'qidi-studio-49ac3160': 19, 'snapmaker-orca-51a51e71': 69, 'orca-official-experimental:02.08.01.55': 0}, aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2423}. No physical print. Experimental Orca unchanged. Public roadmap/README managed separately by PR #38.
