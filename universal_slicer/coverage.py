@@ -13,7 +13,7 @@ from .source_settings import CATALOG_PATH, _safe_serialized_value, _EXCLUDED
 from .generate_matrix import assess
 
 QUERY_SCHEMA = {"type":"object","properties":{
-    "slicer_id":{"type":"string"},"view":{"enum":["summary","operations","settings","official"]},
+    "slicer_id":{"type":"string"},"view":{"enum":["summary","components","operations","settings","official"]},
     "query":{"type":"string","maxLength":120},"offset":{"type":"integer","minimum":0},
     "limit":{"type":"integer","minimum":1,"maximum":100}},"additionalProperties":False}
 
@@ -24,7 +24,7 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
     for row in receipts:
         name, v = row.get("tool"), row.get("result", {})
         if name not in {"get_config_values","project_export_settings","profile_process_inspect",
-                        "profile_process_configure_copy","project_configure_copy"}:
+                        "profile_process_configure_copy","project_configure_copy","prusa_profile_configure_copy"}:
             continue
         proof, _ = assess(row, workspace, source=name=="get_config_values")
         if not proof:
@@ -55,9 +55,9 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
                                              if _safe_serialized_value(vals[k],declarations[k]))
                     except (OSError,ValueError,KeyError,TypeError,configparser.Error):
                         pass
-            elif name in {"profile_process_inspect","profile_process_configure_copy"}:
+            elif name in {"profile_process_inspect","profile_process_configure_copy","prusa_profile_configure_copy"}:
                 reads.update(v.get("effective_values", {}))
-            if name in {"project_configure_copy","profile_process_configure_copy"} and v.get("requested_effects_verified") is True:
+            if name in {"project_configure_copy","profile_process_configure_copy","prusa_profile_configure_copy"} and v.get("requested_effects_verified") is True:
                 writes.update(set(v.get("requested_changes", {})) & set(v.get("applied_settings", {})))
         elif proof.get("execution_attempted"):
             failed.update(v.get("requested_changes", {}))
@@ -80,6 +80,41 @@ def runtime_setting_keys(receipts, workspace):
     reads, writes, _ = setting_evidence(rows, keys, workspace)
     return reads | writes
 
+
+# One stable native behavior per ID; aliases share an ID. Saved scope is
+# explicit and never implies unsaved GUI parity. Composite handlers are omitted
+# until their constituent behavior is independently identified and proved.
+COMPONENT_ROUTES = {
+    "project.open.saved": {"control": ("project_open_copy","load_project")},
+    "project.import.model.saved": {"control": ("load_model",)},
+    "project.save.copy": {"control": ("save_project","export_3mf")},
+    "project.export.stl": {"control": ("project_export_stl","export_stl")},
+    "project.object.geometry.saved": {"read": ("get_object_info","mesh_inspect_native")},
+    "project.scene.saved": {"read": ("get_scene_info","project_read_state")},
+    "project.object.rotate.saved": {"control": ("rotate_object",)},
+    "project.object.scale.saved": {"control": ("scale_object",)},
+    "project.object.drop_to_bed.saved": {"control": ("drop_to_bed",)},
+    "project.object.place_on_face.saved": {"control": ("project_place_on_face_copy",)},
+    "project.paint.saved": {"read": ("project_paint_inspect",), "control": ("project_paint_copy",)},
+    "project.material_slots.saved": {"read": ("project_materials_inspect",), "control": ("project_filament_configure_copy",)},
+    "project.preview.render": {"read": ("project_render_preview",)},
+    "project.slice.gcode": {"control": ("slice_local",)},
+}
+
+def component_rows(read, write, op_rows, extra_exposed=()):
+    """A setting is one native key, not one handler, receipt or alias."""
+    rows = [{"key":"setting:"+k, "kind":"setting", "read_verified":k in read,
+             "control_verified":k in write}
+            for k in sorted(read | write | set(extra_exposed))]
+    # Only positive exact-target results establish these narrow routes; generic
+    # native actions, unsupported targets and source-only candidates earn no credit.
+    proven = {r["name"] for r in op_rows if r["status"] in {"verified","partial"}}
+    for key, directions in COMPONENT_ROUTES.items():
+        rd=bool(proven.intersection(directions.get("read",())))
+        wr=bool(proven.intersection(directions.get("control",())))
+        if rd or wr:
+            rows.append({"key":"native:"+key,"kind":"native_function","read_verified":rd,"control_verified":wr})
+    return rows
 
 def experimental_history(roots):
     """Historical alpha workflow journals, separate from stock target receipts."""
@@ -117,7 +152,7 @@ def experimental_history(roots):
 def coverage(service, operations, args):
     jsonschema.validate(args, QUERY_SCHEMA)
     view = args.get("view","summary")
-    if view in {"operations","settings"} and not args.get("slicer_id"):
+    if view in {"components","operations","settings"} and not args.get("slicer_id"):
         raise ValueError("Select an exact slicer_id for detailed coverage")
     names = {n for group in operations.values() for n in group}
     # Alpha has its own exact version history, not stock operations.
@@ -167,7 +202,18 @@ def coverage(service, operations, args):
                              "runtime_mapped":len(keys) if entry is None else None,
                              "read_verified":len(read),"write_verified":len(write),"write_failed":len(failed),
                              "excluded":entry["excluded_key_count"] if entry else None}}
+        extra = set()
+        if target["name"]=="PrusaSlicer" and target["version"]=="2.9.7" and "prusa_profile_configure_copy" in names:
+            from .prusa_profile import PROPERTIES
+            extra = set(PROPERTIES) & keys
+        components = component_rows(read,write,rows,extra)
+        summary["components"] = {"exposed":len(components),
+                                 "read_verified":sum(c["read_verified"] for c in components),
+                                 "control_verified":sum(c["control_verified"] for c in components)}
+        summary["inventory_complete"] = False
         summaries.append(summary)
+        if view=="components":
+            return {"status":"ok","view":view,"target":summary,**page(components)}
         if view=="operations":
             return {"status":"ok","view":view,"target":summary,**page(rows)}
         if view=="settings":
@@ -176,7 +222,7 @@ def coverage(service, operations, args):
             return {"status":"ok","view":view,"target":summary,**page(settings)}
     if args.get("slicer_id") and not summaries:
         raise ValueError("Unknown slicer installation")
-    return {"status":"ok","view":view,"scope":"exact installed IDs/versions; verified or partial evidence is not full GUI parity",
+    return {"status":"ok","view":view,"scope":"exact installed IDs/versions; components are the primary coverage metric; legacy operation/settings fields are diagnostic compatibility only",
             "stock_operations":len(stock_names),"distinct_operations_with_evidence":len(union),
             "receipt_count":len(service.receipts),"receipt_issues":service.receipt_issues,
             "official_source_commands":len(official["commands"]),

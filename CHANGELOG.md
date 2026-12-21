@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a8 - Native component coverage and Prusa profile control
+
+- Three primary metrics per exact slicer: exposed native components, verified read, verified control. Alias and receipt counts excluded. Incomplete inventory is explicit; no false full-slicer percentages.
+- Add native PrusaSlicer 2.9.7 saved INI copy write route with typed settings, reopen verification and source preservation; 31 requested changes verified on isolated fixture. No physical print.
+- Component detail via read.coverage view=components; retain legacy diagnostics for QA only.
+
 ## 0.3.0a7 â€” Dagu native coverage increment
 
 - Native saved-project write/readback: 86 additional verified setting keys across exact installed versions, with failures retained separately.

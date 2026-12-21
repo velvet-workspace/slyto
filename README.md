@@ -48,25 +48,24 @@ For a migration, run Slyto with repeatable `--evidence-root PATH` options pointi
 To regenerate the table before a release, save the local `read.coverage` summary as JSON, then run `python packaging/update_coverage_readme.py path/to/summary.json`. Only aggregate counts are written to the public README.
 
 <!-- SLYTO-COVERAGE-START -->
-## Verified coverage
+## Component coverage
 
-Snapshot of exact-version local receipts. Percentages are of implemented stock operations, not all native slicer features. Partial includes saved-copy compatibility and mixed outcomes. Runtime counts are verified native profile keys only, not a complete source inventory. A dash means no source or runtime inventory, not zero settings.
+Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence.
 
-| Slicer | Version | Operations with evidence | Verified / partial | Settings mapped | Values read | Writes verified |
-|---|---|---:|---:|---:|---:|---:|
-| Anycubic Slicer Next | 2.0.0.7 | 20/57 (35.1%) | 8 / 12 | runtime 271 | 271 | 112 |
-| Bambu Studio | 02.09.02.65 | 18/57 (31.6%) | 13 / 5 | 749 | 540 | 146 |
-| ElegooSlicer | 1.5.3.5 | 20/57 (35.1%) | 9 / 11 | runtime 132 | 132 | 73 |
-| Flash Studio Desktop | 1.7.24 | 0/57 (0.0%) | 0 / 0 | — | — | — |
-| OrcaSlicer | 2.4.2 | 16/57 (28.1%) | 7 / 9 | — | — | — |
-| OrcaSlicer | 2.5.2 | 39/57 (68.4%) | 24 / 15 | 948 | 651 | 156 |
-| PrusaSlicer | 2.9.7 | 17/57 (29.8%) | 6 / 11 | 545 | 217 | 0 |
-| QIDI Studio | 02.07.01.57 | 20/57 (35.1%) | 9 / 11 | runtime 179 | 179 | 86 |
-| QIDI Studio | 02.07.02.73 | 21/57 (36.8%) | 8 / 13 | 692 | 493 | 85 |
-| Snapmaker Orca | 2.4.2 | 28/57 (49.1%) | 17 / 11 | 753 | 517 | 154 |
+| Slicer | Version | Components exposed | Read verified | Control verified |
+|---|---|---:|---:|---:|
+| Anycubic Slicer Next | 2.0.0.7 | 280 | 273 | 119 |
+| Bambu Studio | 02.09.02.65 | 547 | 542 | 150 |
+| ElegooSlicer | 1.5.3.5 | 141 | 134 | 80 |
+| Flash Studio Desktop | 1.7.24 | 0 | 0 | 0 |
+| OrcaSlicer | 2.4.2 | 8 | 2 | 6 |
+| OrcaSlicer | 2.5.2 | 666 | 653 | 167 |
+| PrusaSlicer | 2.9.7 | 226 | 219 | 38 |
+| QIDI Studio | 02.07.01.57 | 188 | 181 | 93 |
+| QIDI Studio | 02.07.02.73 | 502 | 495 | 92 |
+| Snapmaker Orca | 2.4.2 | 528 | 519 | 161 |
 
-Across installations: 41/57 implemented stock operations with evidence. 227 official Orca commands mapped from source; not a native verification count.
-- Optional experimental Orca 02.08.01.55: 3 operation families verified in local journals; separate from stock coverage.
+Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.
 
-No physical printer dispatch is verified. Key-level read/write evidence is conservative and does not imply every value, scope, or dependency works. Live local results may exceed this release snapshot.
+Use read.coverage with view=components and an exact slicer_id for individual component status. Legacy diagnostics remain available for QA.
 <!-- SLYTO-COVERAGE-END -->
