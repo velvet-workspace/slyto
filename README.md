@@ -11,7 +11,8 @@
 <p align="center">
   <a href="https://github.com/velvet-workspace/slyto/releases">Releases</a> &nbsp;·&nbsp;
   <a href="#get-started">Get started</a> &nbsp;·&nbsp;
-  <a href="#component-coverage">Coverage</a> &nbsp;·&nbsp;
+  <a href="#supported-slicers">Supported slicers</a> &nbsp;·&nbsp;
+  <a href="#development-milestones">Status</a> &nbsp;·&nbsp;
   <a href="docs/DEPENDENCIES.md">Requirements</a>
 </p>
 
@@ -23,7 +24,7 @@ Slyto is not another slicing engine. It is an integration layer that works with 
 
 ## How it works
 
-<img src="assets/slyto-workflow.svg" alt="AI client exchanges requests and results with Slyto, which routes supported operations to native slicers." width="960">
+<img src="assets/slyto-workflow-compact.svg" alt="AI client exchanges requests and results with Slyto, which routes supported operations to native slicers." width="960">
 
 Your MCP-compatible AI client sends requests to the local Slyto server. Slyto discovers the installed slicer, routes supported operations to its native implementation, and returns available results.
 
@@ -42,27 +43,45 @@ For example, an assistant could receive the request:
 
 The assistant discovers the actual available operation schemas, then uses only the supported native operations. Results and capabilities vary by slicer and version.
 
-<!-- SLYTO-COVERAGE-START -->
-## Component coverage
+## Supported slicers
 
-Each unique native component is counted once per exact installed slicer version. Exposed means a supported Slyto route; source-only candidates and aliases are not achievements. Read/control require actual evidence. A component verified for both is counted once in each column; the two columns are not additive.
+Slyto has verified native read and control routes for these slicer families. Support is feature- and version-specific; this does not mean complete slicer or live-GUI control.
 
-| Slicer | Version | Components exposed | Read verified | Control verified |
-|---|---|---:|---:|---:|
-| Anycubic Slicer Next | 2.0.0.7 | 354 | 347 | 193 |
-| Bambu Studio | 02.09.02.65 | 583 | 544 | 253 |
-| ElegooSlicer | 1.5.3.5 | 435 | 428 | 219 |
-| Flash Studio Desktop | 1.7.25 | 364 | 364 | 159 |
-| OrcaSlicer | 2.5.4 | 651 | 651 | 112 |
-| OrcaSlicer (official experimental) | 02.08.01.55 | 1493 | 1491 | 489 |
-| PrusaSlicer | 2.9.8 | 231 | 231 | 180 |
-| QIDI Studio | 02.07.02.73 | 502 | 495 | 154 |
-| Snapmaker Orca | 2.4.3 | 291 | 290 | 132 |
+- [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer)
+- [Bambu Studio](https://bambulab.com/en/download/studio)
+- [PrusaSlicer](https://www.prusa3d.com/p/prusaslicer/)
+- [Snapmaker Orca](https://www.snapmaker.com/en-US/snapmaker-orca)
+- [QIDI Studio](https://github.com/QIDITECH/QIDIStudio)
+- [Anycubic Slicer Next](https://help.anycubic.com/en/software-and-app/new-page-anycubic-slicer-beta%28orca-version%29)
+- [ElegooSlicer](https://github.com/ELEGOO-3D/ElegooSlicer)
+- [Flash Studio Desktop (formerly Orca-Flashforge)](https://www.flashforge.com/pages/flash-studio-desktop)
 
-Native inventory remains incomplete for every target; totals are conservative lower bounds, not percentages of the complete slicer. Setting IDs are counted once per target and distinct verified scope, not once per value or handler; saved-project/profile evidence is not live-GUI parity. Composite actions and unqualified scopes remain backlog. No physical printer dispatch is verified.
+These are the current integration targets. More slicers and platform combinations are evaluated as native capabilities become available. Install the slicer separately. For exact-version operation availability, query the local Slyto catalog and coverage API; see the [advanced reference](docs/ADVANCED.md).
 
-Use read.coverage with view=components and an exact slicer_id for individual component status. Legacy diagnostics remain available for QA.
-<!-- SLYTO-COVERAGE-END -->
+## Development milestones
+
+Slyto is in public alpha. Delivered milestones describe demonstrated capabilities, not full parity across every slicer.
+
+### 🟢 Delivered
+
+- Standalone MCP for native slicers and a unified four-tool interface (physical printing is still status-only).
+- Saved project and profile inspection, editing and native slicing on qualified routes.
+- Native estimates of time and material, plus export on qualified routes.
+- Exact-version capability discovery and evidence-backed verification.
+- Verified native control routes across eight slicer families (partial support).
+
+### 🟠 In progress
+
+- Native live settings and scoped object, part and height-range operations.
+- Full coverage of Process settings across current stable slicers.
+- Public release preparation, including installation and onboarding.
+
+### ⚪ Planned / expanding
+
+- Broader printer and filament settings, model and plate operations, support, modifiers, painting and undo/redo.
+- Physical print dispatch and job management (not currently verified).
+
+[Detailed roadmap](docs/ROADMAP.md) · [Release history](CHANGELOG.md) · [Public release checklist](docs/RELEASE_READINESS.md)
 
 ## Get started
 
@@ -80,10 +99,10 @@ Or build from the repository with `pip install .`. Native slicers are installed 
 
 ### 2. Connect your MCP client
 
-| Transport | Configuration |
-| --- | --- |
-| Local stdio | Command: `slyto` (optionally `--workspace PATH`) |
-| Local Streamable HTTP | Run `slyto --http 13633`; connect to `http://127.0.0.1:13633/mcp`. |
+- **Local stdio:** run `slyto` (optionally `--workspace PATH`).
+- **Local Streamable HTTP:** run `slyto --http 13633`, then connect to:
+
+  `http://127.0.0.1:13633/mcp`
 
 HTTP binds to loopback. Do not forward it directly to the internet; remote access requires a separately secured connection. Use one controlling client for a mutable live GUI session.
 
@@ -99,13 +118,12 @@ Use the returned schemas to discover slicers (operation `slicers_discover`) and 
 
 ## Documentation
 
-| | |
-| --- | --- |
-| [Requirements and dependencies](docs/DEPENDENCIES.md) | Python, native slicers, optional components and build requirements |
-| [Advanced reference](docs/ADVANCED.md) | Compatibility, exact-version coverage queries and migration |
-| [Use, limitations and local data](docs/USE_AND_SAFETY.md) | Local access, safe preparation and physical printing limitations |
-| [Changelog](CHANGELOG.md) | Release history |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | Contribute or report issues securely |
+- [Requirements and dependencies](docs/DEPENDENCIES.md): Python, native slicers, optional components and build requirements.
+- [Advanced reference](docs/ADVANCED.md): exact-version coverage queries and migration.
+- [Roadmap](docs/ROADMAP.md) · [Release readiness](docs/RELEASE_READINESS.md): milestone and release status.
+- [Use, limitations and local data](docs/USE_AND_SAFETY.md): local access, safe preparation and printing limitations.
+- [Changelog](CHANGELOG.md): release history.
+- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md): contributions and issue reporting.
 
 ## Licensing and attribution
 

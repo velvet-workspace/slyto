@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0a36 - Stable native Process crosswalk
+
+- Qualified 138 additional stable native Process controls by reusing source-declared family setting types as input hypotheses and verifying through the exact installed native parser; no code duplication, exact saved readback, original inputs preserved, no unrequested effective changes. Per-target delta {'anycubic-slicer-next-d78a4852': 56, 'bambu-studio-7d83e0b3': 1, 'elegooslicer-d1ef30cb': 27, 'flash-studio-desktop-f485f4ba': 52, 'orcaslicer-d15e9367': 0, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 1, 'snapmaker-orca-51a51e71': 1, 'orca-official-experimental:02.08.01.55': 0}; total {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2580}. No physical print.
+
+## 0.3.0a35 - Stable native Process subsets
+
+- Qualified 19 additional stable native Process controls by isolating previously proven native values from mixed-result batches; no code duplication, exact saved readback, original inputs preserved, no unrequested effective changes. Per-target delta {'anycubic-slicer-next-d78a4852': 5, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 5, 'flash-studio-desktop-f485f4ba': 3, 'orcaslicer-d15e9367': 3, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 3, 'snapmaker-orca-51a51e71': 0, 'orca-official-experimental:02.08.01.55': 0}; total {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2442}. No physical print.
+
+## 0.3.0a34 - Stable slicer native Process controls
+
+- Expanded all eight stable native slicer Process routes; existing profile writers, exact native saved readback and preserved original profiles. Delta {'anycubic-slicer-next-d78a4852': 15, 'bambu-studio-7d83e0b3': 21, 'elegooslicer-d1ef30cb': 15, 'flash-studio-desktop-f485f4ba': 54, 'orcaslicer-d15e9367': 19, 'prusaslicer-5bb7965b': 12, 'qidi-studio-49ac3160': 19, 'snapmaker-orca-51a51e71': 69, 'orca-official-experimental:02.08.01.55': 0}, aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2423}. No physical print. Experimental Orca unchanged. Public roadmap/README managed separately by PR #38.
+
+## 0.3.0a33 - Native global and Prusa Process controls
+
+- Native global Orca Process controls and Prusa 2.9.8 saved profile writer reuse. Verified actual value change and restoration / native save-reopen; delta {'anycubic-slicer-next-d78a4852': 0, 'bambu-studio-7d83e0b3': 0, 'elegooslicer-d1ef30cb': 0, 'flash-studio-desktop-f485f4ba': 0, 'orcaslicer-d15e9367': 0, 'prusaslicer-5bb7965b': 4, 'qidi-studio-49ac3160': 0, 'snapmaker-orca-51a51e71': 0, 'orca-official-experimental:02.08.01.55': 98}, aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2199}. No physical print.
+
+## 0.3.0a32 - Native source-typed and vector Process controls
+
+- Native multi-preset Process control using existing native profile and official scoped setting writers, verified changed settings and exact source/fixture restoration. New verified control delta by installation: {'anycubic-slicer-next-d78a4852': 9, 'bambu-studio-7d83e0b3': 24, 'elegooslicer-d1ef30cb': 26, 'flash-studio-desktop-f485f4ba': 10, 'orcaslicer-d15e9367': 0, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 0, 'snapmaker-orca-51a51e71': 12, 'orca-official-experimental:02.08.01.55': 125}. Aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2097}. No physical printing, no new slicing engine.
+
 ## 0.3.0a31 - Bambu native vector Process control
 
 - Bambu Studio 02.09.02.65 H2D vector Process setting ['top_solid_infill_flow_ratio'], using exact installed BBL seven-slot preset values and the existing native profile editor. Native before/after readback and input/unrelated settings preserved; aggregate {'exposed': 4904, 'read_verified': 4841, 'control_verified': 1891}. No physical printing.

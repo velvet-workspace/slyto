@@ -23,5 +23,5 @@ Keep the original proportions, preserve whitespace, and do not imply affiliation
 ## Documentation graphics
 
 - [Hero](../assets/slyto-hero.svg): wide brand banner, with abstract layer contours rather than a fictional screenshot.
-- [Workflow](../assets/slyto-workflow.svg): conceptual AI client ↔ Slyto ↔ native slicers diagram.
+- [Workflow](../assets/slyto-workflow-compact.svg): conceptual AI client ↔ Slyto ↔ native slicers diagram.
 - Use the icon at small sizes; the core layer gaps and silhouette remain the main recognition features. Side-face tints are derived accent shades, not additional primary brand colors. The wordmark remains unchanged.
