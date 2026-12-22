@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a39 - OrcaSlicer 2.5.4 native Process evidence
+
+- Qualify 90 additional exact-version saved Process controls in three isolated native profile-copy and readback batches (32, 32, 26) using the published Alpha.38 wheel and the existing typed route. Original profiles and input hashes unchanged, no unrequested effective changes. One candidate lacking a distinct effective value was not counted. No physical printing. This is saved-profile evidence, not full GUI or toolpath parity.
+- Live coverage: stable installations 3413 exposed / 3352 read / 1990 control; OrcaSlicer 2.5.4 653 / 653 / 244. Experimental evidence retained separately. Native inventories incomplete.
+
+
 ## 0.3.0a38 - OrcaSlicer 2.5.4 bridge controls
 
 - Enable exact-version saved Process control of bridge_density, internal_bridge_density and internal_bridge_flow on OrcaSlicer 2.5.4. Existing Orca 2.5.2 and Snapmaker Orca 2.4.2 constraints remain in place.
