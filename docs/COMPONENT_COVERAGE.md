@@ -13,7 +13,7 @@ Each unique native component is counted once per exact installed slicer version.
 | Bambu Studio | 02.09.02.65 | 583 | 544 | 300 |
 | ElegooSlicer | 1.5.3.5 | 435 | 428 | 292 |
 | Flash Studio Desktop | 1.7.25 | 364 | 364 | 282 |
-| OrcaSlicer | 2.5.4 | 652 | 652 | 134 |
+| OrcaSlicer | 2.5.4 | 652 | 652 | 146 |
 | OrcaSlicer (official experimental) | 02.08.01.55 | 1493 | 1491 | 712 |
 | PrusaSlicer | 2.9.8 | 231 | 231 | 196 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 177 |
