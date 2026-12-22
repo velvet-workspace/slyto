@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a37 - Native Process evidence increment
+
+- Qualified 12 additional native Process controls relative to Alpha.36's published snapshot using existing routes: Anycubic Slicer Next 2.0.0.7 (+4), Flash Studio Desktop 1.7.25 (+4), Bambu Studio 02.09.02.65 (+1), Snapmaker Orca 2.4.3 (+3).
+- Verified the Anycubic and Flash compound spiral-mode request with its required settings and isolated support-related settings. Bambu and Snapmaker brim type, Snapmaker counterbore bridging and ironing pattern were verified using native saved-profile copies. Inputs and unrelated effective settings were unchanged. These are saved-profile controls, not full live GUI or toolpath parity.
+- Exact-runtime aggregate snapshot: 4,905 exposed, 4,842 read verified, 2,592 control verified. The additional exposed/read component is evidence-backed coverage accounting, not a newly implemented handler. All native inventories remain incomplete. No physical printer dispatch.
+
 ## 0.3.0a36 - Stable native Process crosswalk
 
 - Qualified 138 additional stable native Process controls by reusing source-declared family setting types as input hypotheses and verifying through the exact installed native parser; no code duplication, exact saved readback, original inputs preserved, no unrequested effective changes. Per-target delta {'anycubic-slicer-next-d78a4852': 56, 'bambu-studio-7d83e0b3': 1, 'elegooslicer-d1ef30cb': 27, 'flash-studio-desktop-f485f4ba': 52, 'orcaslicer-d15e9367': 0, 'prusaslicer-5bb7965b': 0, 'qidi-studio-49ac3160': 1, 'snapmaker-orca-51a51e71': 1, 'orca-official-experimental:02.08.01.55': 0}; total {'exposed': 4904, 'read_verified': 4841, 'control_verified': 2580}. No physical print.
