@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a38 - OrcaSlicer 2.5.4 bridge controls
+
+- Enable exact-version saved Process control of bridge_density, internal_bridge_density and internal_bridge_flow on OrcaSlicer 2.5.4. Existing Orca 2.5.2 and Snapmaker Orca 2.4.2 constraints remain in place.
+- Preserve exact installation identity when normalizing typed profile-copy edits; reject unsupported targets before write. Isolated native saved-profile readback verified the three requested controls and preserved source profiles and unrelated effective settings. No physical printing.
+
 ## 0.3.0a37 - Native Process evidence increment
 
 - Qualified 24 additional native Process controls relative to Alpha.36's published snapshot using existing routes: Anycubic Slicer Next 2.0.0.7 (+4), Flash Studio Desktop 1.7.25 (+4), Bambu Studio 02.09.02.65 (+1), Snapmaker Orca 2.4.3 (+3), OrcaSlicer 2.5.4 (+12).
