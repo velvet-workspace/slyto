@@ -30,8 +30,10 @@ jobs:
           python -m build --wheel
           python -c "import pathlib, subprocess, sys; wheels=list(pathlib.Path('dist').glob('*.whl')); assert len(wheels)==1; subprocess.check_call([sys.executable,'-m','pip','install',str(wheels[0])])"
           python -m pip check
-      - name: Unit and protocol regressions
+      - name: Unit and protocol regressions (source checkout)
         run: python -m unittest discover -s universal_slicer/tests -q
-      - name: Installed package entry point
+      - name: Installed wheel entry point and MCP smoke
         working-directory: ${{ runner.temp }}
-        run: slyto --help
+        run: |
+          slyto --help
+          python -I "${{ github.workspace }}/.github/installed-wheel-smoke.py"
