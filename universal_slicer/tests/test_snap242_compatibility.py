@@ -21,7 +21,7 @@ class Snap242Compatibility(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="snap242-contract-")
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve(strict=True)
         # These fake installed files never run and have no native PE resource.
         reader = patch.object(ui, "_windows_file_versions", side_effect=lambda paths: {
             str(Path(path).resolve()).casefold(): {"product_version": self.target["version"], "file_version": self.target["version"]}
