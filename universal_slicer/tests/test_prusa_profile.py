@@ -47,3 +47,21 @@ class PrusaProfileTests(unittest.TestCase):
                 jsonschema.validate(invalid,CHANGES)
         with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
             configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"scarf_seam_length":19},".")
+
+    def test_prusa298_seam_gap_distance(self):
+        for value in (-0.1, 0.1, "-5%", "10%"):
+            jsonschema.validate({"seam_gap_distance":value},CHANGES)
+        for value in ("nonsense", "10", True, None):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate({"seam_gap_distance":value},CHANGES)
+        with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
+            configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"seam_gap_distance":"10%"},".")
+
+    def test_prusa298_bed_temperature_extruder(self):
+        for value in (0, 1):
+            jsonschema.validate({"bed_temperature_extruder":value},CHANGES)
+        for value in (-1, 1.2, True, "1", None):
+            with self.assertRaises(jsonschema.ValidationError):
+                jsonschema.validate({"bed_temperature_extruder":value},CHANGES)
+        with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
+            configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"bed_temperature_extruder":1},".")
