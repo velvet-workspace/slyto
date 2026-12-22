@@ -266,7 +266,18 @@ _BAMBU_ZERO_SPEED_KEYS = frozenset({
 
 
 _BRIDGE_TARGET_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "internal_bridge_density", "thick_internal_bridges", "dont_filter_internal_bridges"))
-_BRIDGE_TARGETS = frozenset((("orcaslicer", "2.5.2"), ("snapmaker orca", "2.4.2")))
+# Orca 2.5.4 PrintConfig.cpp (tag v2.5.4): exact native domains
+# for these three numeric options match 2.5.2. Keep the other keys gated
+# until they have independent native qualification on this version.
+_ORCA254_BRIDGE_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "internal_bridge_density"))
+
+
+def _bridge_targets(key):
+    targets = [("OrcaSlicer", "2.5.2"), ("Snapmaker Orca", "2.4.2")]
+    if key in _ORCA254_BRIDGE_KEYS:
+        targets.append(("OrcaSlicer", "2.5.4"))
+    return targets
+
 
 
 _VERTICAL_SHELL_VALUES = {
@@ -294,9 +305,10 @@ def _target_item(item, target):
         return {**item, "values": _VERTICAL_SHELL_VALUES[identity]}
     if item["key"] in _BRIDGE_TARGET_KEYS:
         identity = (str((target or {}).get("name", "")).casefold(), str((target or {}).get("version", "")))
-        if identity not in _BRIDGE_TARGETS:
-            raise native.NativeCliError(f"{item['key']} is not supported for this exact target; requires OrcaSlicer 2.5.2 or Snapmaker Orca 2.4.2")
-        if identity == ("orcaslicer", "2.5.2") and item["key"] in {"bridge_density", "internal_bridge_density"}:
+        targets = _bridge_targets(item["key"])
+        if identity not in {(name.casefold(), version) for name, version in targets}:
+            raise native.NativeCliError(f"{item['key']} is not supported for this exact target; requires one of {targets}")
+        if identity in {("orcaslicer", "2.5.2"), ("orcaslicer", "2.5.4")} and item["key"] in {"bridge_density", "internal_bridge_density"}:
             return {**item, "maximum": 125}
     if (item["key"] in _BAMBU_ZERO_SPEED_KEYS and target
             and str(target.get("name", "")).casefold() == "bambu studio"
@@ -336,11 +348,12 @@ def _schema(item):
     if item["key"] in _BAMBU_ZERO_SPEED_KEYS:
         result["description"] += " Zero is supported only for Bambu Studio 02.09.02.65; other targets require at least 1."
     if item["key"] in _BRIDGE_TARGET_KEYS:
-        result["x-native-targets"] = [{"name": "OrcaSlicer", "version": "2.5.2"}, {"name": "Snapmaker Orca", "version": "2.4.2"}]
-        result["description"] = "Saved process only; exact OrcaSlicer 2.5.2 and Snapmaker Orca 2.4.2. Common bounds across these two targets."
+        targets = _bridge_targets(item["key"])
+        result["x-native-targets"] = [{"name": name, "version": version} for name, version in targets]
+        result["description"] = "Saved process only; exact targets listed in x-native-targets."
         if item["key"] in {"bridge_density", "internal_bridge_density"}:
             result["maximum"] = 125
-            result["description"] = f"Saved process only; OrcaSlicer 2.5.2: 10-125%; Snapmaker Orca 2.4.2: 10-{item['maximum']}%. Other targets unsupported."
+            result["description"] = f"Saved process only; listed OrcaSlicer versions: 10-125%; Snapmaker Orca 2.4.2: 10-{item['maximum']}%. Other targets unsupported."
     if item["key"] in _COMMUNITY_PERCENT_KEYS:
         result["description"] = "Saved process percentage only; absolute values in native Orca/Snapmaker are not exposed by this action."
         result["x-native-targets"] = [

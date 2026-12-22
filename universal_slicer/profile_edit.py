@@ -159,7 +159,7 @@ def _specifications(changes, context):
     if invalid:
         raise native.NativeCliError("Unknown process keys or protected metadata: " + ", ".join(sorted(map(str, invalid))))
     typed = {k: v for k, v in changes.items() if k in setting_types.CHANGE_PROPERTIES}
-    specifications = setting_types.normalize_changes(typed, mode="orca", scope="process") if typed else {}
+    specifications = setting_types.normalize_changes(typed, mode="orca", scope="process", target=context["target"]) if typed else {}
     for key, value in changes.items():
         if key not in typed:
             specifications[key] = {"kind": "native_literal", "requested_key": key, "requested_value": value,
