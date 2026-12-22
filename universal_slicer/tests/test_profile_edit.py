@@ -89,6 +89,19 @@ class ProfileEditContracts(unittest.TestCase):
         self.assertTrue(all(p.read_bytes() == value for p, value in originals.items()))
         self.assertEqual(len(self.calls), 2)
 
+    def test_exact_target_is_preserved_for_typed_profile_copy(self):
+        self.target["version"] = "2.5.4"
+        self.process_data.update(bridge_density="100%", internal_bridge_density="100%", internal_bridge_flow="1")
+        self.process.write_text(json.dumps(self.process_data))
+        result = self.configure({"bridge_density": 95, "internal_bridge_density": 90, "internal_bridge_flow": 0.9})
+        self.assertEqual(result["status"], "verified")
+        self.assertTrue(result["requested_effects_verified"])
+        self.assertEqual(len(self.calls), 2)
+        self.target["version"] = "2.5.3"
+        with self.assertRaises(module.native.NativeCliError):
+            self.configure({"bridge_density": 95})
+        self.assertEqual(len(self.calls), 2)
+
     def test_inspection_reports_only_native_exported_existing_process_keys(self):
         result = module.inspect_process_profile(self.target, self.wrapper, self.source, self.root)
         self.assertEqual(result["status"], "verified")
