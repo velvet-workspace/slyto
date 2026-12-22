@@ -2,7 +2,8 @@
 
 ## 0.3.0a39 - OrcaSlicer 2.5.4 native Process evidence
 
-- Qualify 90 additional exact-version saved Process controls in three isolated native profile-copy and readback batches (32, 32, 26) using the published Alpha.38 wheel and the existing typed route. Original profiles and input hashes unchanged, no unrequested effective changes. One candidate lacking a distinct effective value was not counted. No physical printing. This is saved-profile evidence, not full GUI or toolpath parity.
+- Qualify 90 additional exact-version saved Process controls in three isolated native profile-copy and readback batches (32, 32, 26) using the published Alpha.38 wheel and the existing typed route. Original profiles and input hashes unchanged, no unrequested effective changes. One candidate did not qualify for a distinct native effective-value write and was not counted. No physical printing. This is saved-profile evidence, not full GUI or toolpath parity.
+- Baseline reconciliation: the prior technical snapshot still showed 146 Orca controls (Alpha.37). Before these three batches, the live Alpha.38 readback was 154 (five already verified companion settings and three Alpha.38 bridge controls). The snapshot therefore rises by 98, of which only 90 are new in these batches. Each count is a unique verified component, not a count of receipts or values.
 - Live coverage: stable installations 3413 exposed / 3352 read / 1990 control; OrcaSlicer 2.5.4 653 / 653 / 244. Experimental evidence retained separately. Native inventories incomplete.
 
 
