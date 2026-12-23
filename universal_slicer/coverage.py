@@ -66,8 +66,8 @@ def setting_evidence(receipts, keys, workspace, declarations=None):
     return reads & keys, writes & keys, failed & keys
 
 
-def runtime_setting_keys(receipts, workspace):
-    """Only verified native profile keys; never claim full source inventory."""
+def runtime_setting_evidence(receipts, workspace):
+    """Native profile evidence; failed attempts never imply exposed keys."""
     rows = [r for r in receipts if r.get("tool") in
             {"profile_process_inspect", "profile_process_configure_copy", "prusa_profile_configure_copy", "installed_process_profile_read"}]
     keys = set()
@@ -79,8 +79,32 @@ def runtime_setting_keys(receipts, workspace):
                 keys.update(k for k in values if isinstance(k, str)
                             and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*", k)
                             and not _EXCLUDED.search(k))
-    reads, writes, _ = setting_evidence(rows, keys, workspace)
+    return setting_evidence(rows, keys, workspace)
+
+
+def runtime_setting_keys(receipts, workspace):
+    """Only verified native profile keys; never claim full source inventory."""
+    reads, writes, _ = runtime_setting_evidence(receipts, workspace)
     return reads | writes
+
+
+def catalog_setting_evidence(receipts, workspace, declarations=None):
+    """Keep exact native runtime proof when a lexical source catalog is incomplete."""
+    source_keys = set(declarations or {})
+    runtime_read, runtime_write, runtime_failed = runtime_setting_evidence(receipts, workspace)
+    runtime_keys = runtime_read | runtime_write
+    if declarations is None:
+        read, write, failed = setting_evidence(receipts, runtime_keys, workspace)
+    else:
+        read, write, failed = setting_evidence(receipts, source_keys, workspace, declarations)
+        runtime_only = runtime_keys - source_keys
+        if runtime_only:
+            rr, rw, rf = setting_evidence(receipts, runtime_only, workspace)
+            read |= rr
+            write |= rw
+            failed |= rf
+    failed |= runtime_failed
+    return source_keys, runtime_keys, read, write, failed
 
 
 # One stable native behavior per ID; aliases share an ID. Saved scope is
@@ -327,16 +351,16 @@ def coverage(service, operations, args):
         counts=Counter(x["status"] for x in rows)
         union.update(x["name"] for x in rows if x["status"] in {"verified","partial"})
         entry=next((x for x in sources.values() if (x["name"],x["version"])==(target["name"],target["version"])),None)
-        keys=set(entry["settings"]) if entry else set()
         receipts=[r for r in service.receipts if (r.get("slicer_id"),r.get("version"))==(target["id"],target["version"])]
-        if entry is None:
-            keys=runtime_setting_keys(receipts,service.workspace)
-        read,write,failed=setting_evidence(receipts,keys,service.workspace,entry["settings"] if entry else None)
+        source_keys, runtime_keys, read, write, failed = catalog_setting_evidence(
+            receipts, service.workspace, entry["settings"] if entry else None)
+        keys = source_keys | runtime_keys
         summary={"slicer_id":target["id"],"name":target["name"],"version":target["version"],
                  "operations":{"total":len(rows),**{k:counts[k] for k in ("verified","partial","failed","mapped")},
                                "with_evidence":counts["verified"]+counts["partial"]},
-                 "settings":{"catalog_available":entry is not None,"mapped":len(keys) if entry else None,
-                             "runtime_mapped":len(keys) if entry is None else None,
+                 "settings":{"catalog_available":entry is not None,"mapped":len(source_keys) if entry else None,
+                             "runtime_mapped":len(runtime_keys) if entry is None else None,
+                             "runtime_only_verified":len((read|write)-source_keys) if entry else None,
                              "read_verified":len(read),"write_verified":len(write),"write_failed":len(failed),
                              "excluded":entry["excluded_key_count"] if entry else None}}
         extra = set()
@@ -354,9 +378,10 @@ def coverage(service, operations, args):
         if view=="operations":
             return {"status":"ok","view":view,"target":summary,**page(rows)}
         if view=="settings":
-            settings=[{"key":k,"mapping":"source" if entry else "runtime","read":"verified" if k in read else "mapped",
+            settings=[{"key":k,"mapping":"source" if k in source_keys else "runtime","read":"verified" if k in read else "mapped",
                        "write":"partial" if k in write and k in failed else "verified" if k in write else "failed" if k in failed else "mapped"} for k in sorted(keys)]
-            return {"status":"ok","view":view,"target":summary,**page(settings)}
+            return {"status":"ok","view":view,"target":summary,**page(settings),
+                    "failed_only":page([{"key":k,"mapping":"attempted","read":"unverified","write":"failed"} for k in sorted(failed-keys)])}
     for version,components in experimental_component_inventory([service.workspace]+service.evidence_roots).items():
         sid="orca-official-experimental:"+version
         if args.get("slicer_id") and args["slicer_id"]!=sid:continue

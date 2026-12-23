@@ -70,6 +70,63 @@ class CoverageTests(unittest.TestCase):
                 ({"execution_attempted":True},None)]):
             self.assertEqual(runtime_setting_keys(rows,Path(".")),{"a","b"})
 
+    def test_catalog_does_not_erase_runtime_proof_or_count_source_only(self):
+        from universal_slicer.coverage import catalog_setting_evidence
+        rows = [
+            {"tool": "profile_process_inspect", "result": {"effective_values": {"declared": 1, "runtime_read": 2, "api_key": "secret"}}},
+            {"tool": "profile_process_configure_copy", "result": {"requested_changes": {"runtime_write": 3}, "applied_settings": {"runtime_write": 3}, "requested_effects_verified": True}},
+        ]
+        with patch("universal_slicer.coverage.assess", return_value=({"operation_verified": True}, None)):
+            source, runtime, read, write, failed = catalog_setting_evidence(
+                rows, Path("."), {"declared": [{"type": "coInt"}], "source_only": [{"type": "coInt"}]})
+            self.assertEqual(source, {"declared", "source_only"})
+            self.assertEqual(runtime, {"declared", "runtime_read", "runtime_write"})
+            self.assertEqual(read, {"declared", "runtime_read"})
+            self.assertEqual(write, {"runtime_write"})
+            self.assertEqual(failed, set())
+            components = component_rows(read, write, [])
+            self.assertEqual({c["key"] for c in components}, {"setting:declared", "setting:runtime_read", "setting:runtime_write"})
+            self.assertNotIn("api_key", runtime)
+
+    def test_catalog_preserves_failed_source_and_runtime_attempts(self):
+        from universal_slicer.coverage import catalog_setting_evidence
+        rows = [
+            {"tool": "profile_process_inspect", "result": {"effective_values": {"runtime_read": 2}}},
+            {"tool": "profile_process_configure_copy", "result": {"requested_changes": {"runtime_read": 3, "runtime_failed_only": 4, "declared": 5, "api_key": "x"}}},
+        ]
+        def proof(row, *args, **kwargs):
+            return ({"operation_verified": True}, None) if row is rows[0] else ({"execution_attempted": True}, None)
+        with patch("universal_slicer.coverage.assess", side_effect=proof):
+            source, runtime, read, write, failed = catalog_setting_evidence(
+                rows, Path("."), {"declared": [{"type": "coInt"}]})
+            self.assertEqual(source, {"declared"})
+            self.assertEqual(runtime, {"runtime_read"})
+            self.assertEqual(read, {"runtime_read"})
+            self.assertEqual(write, set())
+            self.assertEqual(failed, {"runtime_read", "runtime_failed_only", "declared"})
+            self.assertEqual({c["key"] for c in component_rows(read, write, [])}, {"setting:runtime_read"})
+
+    def test_settings_page_separates_failed_only_attempts(self):
+        from types import SimpleNamespace
+        from universal_slicer.coverage import coverage
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            catalog = root/"source-settings-catalog.json"
+            catalog.write_text(json.dumps({"targets":{"fixture":{"name":"Fixture","version":"1.0","settings":{"declared":[],"source_only":[]},"excluded_key_count":0}}}))
+            (root/"official-orca-command-map.json").write_text('{"commands":[]}')
+            service = SimpleNamespace(workspace=root, evidence_roots=[], receipts=[], inventory={"installations":[{"id":"fixture","name":"Fixture","version":"1.0"}]}, refresh_receipts=lambda:None, catalog=lambda _:{"tools":[],"additional_capabilities":[]})
+            proof = ({"declared","source_only"},{"runtime_read"},{"runtime_read"},set(),{"runtime_read","runtime_failed_only","declared"})
+            with patch("universal_slicer.coverage.CATALOG_PATH",catalog), patch("universal_slicer.coverage.catalog_setting_evidence",return_value=proof):
+                result=coverage(service,{},{"view":"settings","slicer_id":"fixture"})
+            self.assertEqual(result["target"]["settings"]["runtime_only_verified"],1)
+            self.assertEqual(result["target"]["settings"]["write_failed"],3)
+            self.assertEqual(result["target"]["components"],{"exposed":1,"read_verified":1,"control_verified":0})
+            rows={row["key"]:row for row in result["rows"]}
+            self.assertEqual(set(rows),{"declared","source_only","runtime_read"})
+            self.assertEqual(rows["declared"]["write"],"failed")
+            self.assertEqual(rows["runtime_read"]["mapping"],"runtime")
+            self.assertEqual(result["failed_only"]["rows"],[{"key":"runtime_failed_only","mapping":"attempted","read":"unverified","write":"failed"}])
+
     def test_three_component_metrics_deduplicate_aliases_and_keys(self):
         rows=component_rows({"a","b"},{"b"},[
             {"name":"project_export_stl","status":"verified"},
