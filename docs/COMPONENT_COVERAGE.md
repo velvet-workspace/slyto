@@ -1,6 +1,6 @@
 # Technical coverage snapshot
 
-Evidence snapshot dated 2026-12-22, captured from the local 0.3.0a38 native runtime and documented in the 0.3.0a39 metadata-only release. Counts describe the observed evidence registry, not a clean installation or new handlers. The additional exposed/read component relative to the prior aggregate baseline has not been individually reconciled; the table conservatively excludes it (observed registry: Orca 653 exposed / 653 read; reconciled table: 652 / 652). This is a technical report, not the main product support list. See [advanced reference](ADVANCED.md) for live queries.
+Evidence snapshot dated 2026-12-22, captured from the local 0.3.0a38 native runtime and documented in the 0.3.0a39 evidence and CI update (no new runtime handlers). Counts describe the observed evidence registry, not a clean installation or new handlers. The additional exposed/read component relative to the prior aggregate baseline has not been individually reconciled; the table conservatively excludes it (observed registry: Orca 653 exposed / 653 read; reconciled table: 652 / 652). This is a technical report, not the main product support list. See [advanced reference](ADVANCED.md) for live queries.
 
 <!-- SLYTO-COVERAGE-START -->
 ## Component coverage
