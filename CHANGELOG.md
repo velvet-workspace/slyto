@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased (0.3.0a40 candidate) - Exact literal native enum registration support
+## 0.3.0a41 - Preserve native coverage evidence and add Elegoo source metadata
+
+- Add the exact ElegooSlicer 1.5.3.5 source settings catalog (814 retained declarations), with pinned upstream source identity and license notice. Source metadata alone is not native exposure or control evidence.
+- Preserve native-verified setting keys when a source catalog is incomplete, and retain failed-only attempts in a separate paginated diagnostic instead of counting them as exposed or controlled.
+- This is a coverage-accounting and source-catalog release. No new native control, GUI parity or physical print capability is claimed. Production metrics must be read back after installation.
+
+## 0.3.0a40 - Exact literal native enum registration support
 
 - Recognize literal C++ enum `emplace_back` alongside `push_back`; reject partial lists when an append is dynamic or duplicated. Regenerate the retained catalog using the eight existing pinned source identities and SHA-256 checks. The change adds literal metadata to 42 declarations and removes one incomplete QIDI enum list; source facts alone are not native coverage.
 - Candidate native MCP fixture at 7f2616b81f688d12cb53f907eb6d0d74ff3b2426 on OrcaSlicer 2.5.4 verified two distinct saved-profile controls: `brim_type` (auto_brim to brim_ears) and `counterbore_hole_bridging` (none to partiallybridge). Requested effects verified, input and source profiles unchanged, no unrequested changes and no physical print. That commit is an ancestor of the current candidate; the parser and tests changed afterward, while the regenerated catalog did not. This historical isolated evidence is not an exact-final-HEAD native acceptance result. Post-deploy counts must be read back separately.
