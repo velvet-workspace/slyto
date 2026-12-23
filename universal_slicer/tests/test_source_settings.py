@@ -55,6 +55,45 @@ def->min = 2;
         self.assertNotIn("do not emit this", json.dumps(result))
         self.assertNotIn("secret_token", rows)
 
+    def test_enum_emplace_back_is_literal_and_mixed_append_is_conservative(self):
+        text = '''
+def = this->add("mixed", coEnum);
+def->enum_values.push_back("none");
+def->enum_values.emplace_back("partiallybridge");
+def = this->add("dynamic", coEnum);
+def->enum_values.emplace_back("first");
+def->enum_values.emplace_back(dynamic_key);
+def = this->add("duplicate", coEnum);
+def->enum_values.emplace_back("first");
+def->enum_values.push_back("first");
+'''
+        rows = catalog.extract(text)["settings"]
+        self.assertEqual(rows["mixed"][0]["literal_enum_values"], ["none", "partiallybridge"])
+        self.assertNotIn("literal_enum_values", rows["dynamic"][0])
+        self.assertNotIn("literal_enum_values", rows["duplicate"][0])
+        self.assertTrue(catalog._safe_serialized_value("partiallybridge", rows["mixed"]))
+        self.assertFalse(catalog._safe_serialized_value("unlisted", rows["mixed"]))
+        data = json.loads(catalog.CATALOG_PATH.read_text(encoding="utf8"))
+        for slug in ("orca254", "bambu", "snapmaker243"):
+            values = data["targets"][slug]["settings"]["counterbore_hole_bridging"][0]
+            self.assertEqual(values["literal_enum_values"], ["none", "partiallybridge", "sacrificiallayer"])
+
+    def test_enum_reassignment_does_not_clear_ambiguity(self):
+        rows = catalog.extract('''
+def = this->add("reassigned", coEnum);
+def->enum_values.emplace_back("first");
+def->enum_values = {"new"};
+def = this->add("dynamic_then_assign", coEnum);
+def->enum_values.emplace_back(dynamic_key);
+def->enum_values = {"new"};
+def = this->add("initial_then_append", coEnum);
+def->enum_values = {"first"};
+def->enum_values.emplace_back("second");
+''')["settings"]
+        for key in ("reassigned", "dynamic_then_assign"):
+            self.assertNotIn("literal_enum_values", rows[key][0])
+        self.assertEqual(rows["initial_then_append"][0]["literal_enum_values"], ["first", "second"])
+
     def test_literal_vector_defaults_are_exact_and_conservative(self):
         cases = [
             ("coFloats", "Floats{0.4, 0.6, 1e-2,}", [0.4, 0.6, 0.01]),

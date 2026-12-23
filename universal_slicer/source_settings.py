@@ -279,15 +279,19 @@ def _metadata(code, end, kind):
             else:
                 _unique(values, "literal_default", literal)
         elif field == "enum_values":
-            match = re.fullmatch(r'\.push_back\(\s*(' + _LITERAL + r')\s*\)', tail)
+            match = re.fullmatch(r'\.(?:push_back|emplace_back)\(\s*(' + _LITERAL + r')\s*\)', tail)
             if match:
                 literal = _literal(match[1])
                 if literal is not None:
                     enum_values.append(literal)
+                else:
+                    enum_reset = True
+            elif re.match(r'\.(?:push_back|emplace_back)\s*\(', tail):
+                enum_reset = True
             else:
                 match = re.fullmatch(r'=\s*\{\s*((?:' + _LITERAL + r'\s*,?\s*)+)\}', tail)
                 if match:
-                    enum_reset = bool(enum_values)
+                    enum_reset = enum_reset or bool(enum_values)
                     enum_values = [_literal(v.group()) for v in re.finditer(_LITERAL, match[1])]
         elif field.startswith("set_enum<"):
             # Prusa explicit key/label pairs; labels are not copied.
