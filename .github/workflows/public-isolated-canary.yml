@@ -9,7 +9,7 @@ jobs:
     runs-on:
       group: velvet-public-isolated
       labels: vf-public-linux-x64
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Verify runner identity and isolation
         shell: bash
@@ -22,3 +22,25 @@ jobs:
           if findmnt -rn -o FSTYPE | grep -Eq '^(9p|virtiofs|cifs|nfs|fuse.sshfs)$'; then echo 'Unexpected host mount'; exit 1; fi
           curl -fsS --max-time 15 -o /dev/null https://github.com
           echo 'ISOLATED_LINUX_CANARY_PASS'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build and install standalone wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/slyto-venv"
+          echo "$RUNNER_TEMP/slyto-venv/bin" >> "$GITHUB_PATH"
+          source "$RUNNER_TEMP/slyto-venv/bin/activate"
+          python -m pip install build
+          python -m build --wheel
+          python -c "import pathlib, subprocess, sys; wheels=list(pathlib.Path('dist').glob('*.whl')); assert len(wheels)==1; subprocess.check_call([sys.executable,'-m','pip','install',str(wheels[0])])"
+          python -m pip check
+      - name: Unit and protocol regressions
+        run: python -m unittest discover -s universal_slicer/tests -q
+      - name: Installed wheel entry point and MCP smoke
+        working-directory: ${{ runner.temp }}
+        run: |
+          slyto --help
+          python -I "${{ github.workspace }}/.github/installed-wheel-smoke.py"
+          echo 'ISOLATED_LINUX_BUILD_TEST_PASS'
