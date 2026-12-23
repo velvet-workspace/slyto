@@ -378,9 +378,10 @@ def coverage(service, operations, args):
         if view=="operations":
             return {"status":"ok","view":view,"target":summary,**page(rows)}
         if view=="settings":
-            settings=[{"key":k,"mapping":"source" if k in source_keys else "runtime" if k in runtime_keys else "attempted","read":"verified" if k in read else "mapped",
-                       "write":"partial" if k in write and k in failed else "verified" if k in write else "failed" if k in failed else "mapped"} for k in sorted(keys|failed)]
-            return {"status":"ok","view":view,"target":summary,**page(settings)}
+            settings=[{"key":k,"mapping":"source" if k in source_keys else "runtime","read":"verified" if k in read else "mapped",
+                       "write":"partial" if k in write and k in failed else "verified" if k in write else "failed" if k in failed else "mapped"} for k in sorted(keys)]
+            return {"status":"ok","view":view,"target":summary,**page(settings),
+                    "failed_only":page([{"key":k,"mapping":"attempted","read":"unverified","write":"failed"} for k in sorted(failed-keys)])}
     for version,components in experimental_component_inventory([service.workspace]+service.evidence_roots).items():
         sid="orca-official-experimental:"+version
         if args.get("slicer_id") and args["slicer_id"]!=sid:continue
