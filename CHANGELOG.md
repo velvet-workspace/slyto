@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a40 - Exact literal native enum registration support
+
+- Recognize literal C++ enum `emplace_back` alongside `push_back`; reject partial lists when an append is dynamic or duplicated. Regenerate the retained catalog using the eight existing pinned source identities and SHA-256 checks. The change adds literal metadata to 42 declarations and removes one incomplete QIDI enum list; source facts alone are not native coverage.
+- Candidate exact-source native MCP fixture on OrcaSlicer 2.5.4 verified two distinct saved-profile controls: `brim_type` (auto_brim to brim_ears) and `counterbore_hole_bridging` (none to partiallybridge). Requested effects verified, input and source profiles unchanged, no unrequested changes and no physical print. Candidate evidence is isolated from the production registry; the post-deploy counts must be read back separately.
+- The latest pre-release Alpha.39 runtime snapshot observed 3,449 exposed / 3,388 read / 2,139 control across eight stable installations; experimental evidence is separate. These are reported registry counts, not a complete inventory or a claim of Alpha.40 installation. The existing unreconciled exposed/read component is not claimed as a new capability.
+
 ## 0.3.0a39 - OrcaSlicer 2.5.4 native Process evidence
 
 - Record evidence for 90 additional exact-version saved Process controls already supported by the Alpha.38 executable in three isolated native profile-copy and readback batches (32, 32, 26) using the published Alpha.38 wheel and the existing typed route. Original profiles and input hashes unchanged, no unrequested effective changes. One candidate did not qualify for a distinct native effective-value write and was not counted. No physical printing. This is saved-profile evidence, not full GUI or toolpath parity.
