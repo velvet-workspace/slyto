@@ -78,6 +78,22 @@ def->enum_values.push_back("first");
             values = data["targets"][slug]["settings"]["counterbore_hole_bridging"][0]
             self.assertEqual(values["literal_enum_values"], ["none", "partiallybridge", "sacrificiallayer"])
 
+    def test_enum_reassignment_does_not_clear_ambiguity(self):
+        rows = catalog.extract('''
+def = this->add("reassigned", coEnum);
+def->enum_values.emplace_back("first");
+def->enum_values = {"new"};
+def = this->add("dynamic_then_assign", coEnum);
+def->enum_values.emplace_back(dynamic_key);
+def->enum_values = {"new"};
+def = this->add("initial_then_append", coEnum);
+def->enum_values = {"first"};
+def->enum_values.emplace_back("second");
+''')["settings"]
+        for key in ("reassigned", "dynamic_then_assign"):
+            self.assertNotIn("literal_enum_values", rows[key][0])
+        self.assertEqual(rows["initial_then_append"][0]["literal_enum_values"], ["first", "second"])
+
     def test_literal_vector_defaults_are_exact_and_conservative(self):
         cases = [
             ("coFloats", "Floats{0.4, 0.6, 1e-2,}", [0.4, 0.6, 0.01]),

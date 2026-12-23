@@ -291,7 +291,7 @@ def _metadata(code, end, kind):
             else:
                 match = re.fullmatch(r'=\s*\{\s*((?:' + _LITERAL + r'\s*,?\s*)+)\}', tail)
                 if match:
-                    enum_reset = bool(enum_values)
+                    enum_reset = enum_reset or bool(enum_values)
                     enum_values = [_literal(v.group()) for v in re.finditer(_LITERAL, match[1])]
         elif field.startswith("set_enum<"):
             # Prusa explicit key/label pairs; labels are not copied.
