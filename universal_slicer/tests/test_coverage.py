@@ -88,6 +88,24 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual({c["key"] for c in components}, {"setting:declared", "setting:runtime_read", "setting:runtime_write"})
             self.assertNotIn("api_key", runtime)
 
+    def test_catalog_preserves_failed_source_and_runtime_attempts(self):
+        from universal_slicer.coverage import catalog_setting_evidence
+        rows = [
+            {"tool": "profile_process_inspect", "result": {"effective_values": {"runtime_read": 2}}},
+            {"tool": "profile_process_configure_copy", "result": {"requested_changes": {"runtime_read": 3, "runtime_failed_only": 4, "declared": 5, "api_key": "x"}}},
+        ]
+        def proof(row, *args, **kwargs):
+            return ({"operation_verified": True}, None) if row is rows[0] else ({"execution_attempted": True}, None)
+        with patch("universal_slicer.coverage.assess", side_effect=proof):
+            source, runtime, read, write, failed = catalog_setting_evidence(
+                rows, Path("."), {"declared": [{"type": "coInt"}]})
+            self.assertEqual(source, {"declared"})
+            self.assertEqual(runtime, {"runtime_read"})
+            self.assertEqual(read, {"runtime_read"})
+            self.assertEqual(write, set())
+            self.assertEqual(failed, {"runtime_read", "runtime_failed_only", "declared"})
+            self.assertEqual({c["key"] for c in component_rows(read, write, [])}, {"setting:runtime_read"})
+
     def test_three_component_metrics_deduplicate_aliases_and_keys(self):
         rows=component_rows({"a","b"},{"b"},[
             {"name":"project_export_stl","status":"verified"},
