@@ -1,6 +1,6 @@
 # Technical coverage snapshot
 
-Evidence snapshot dated 2026-12-22, captured from the local 0.3.0a38 native runtime and documented in the 0.3.0a39 metadata-only release. Counts describe the observed evidence registry, not a clean installation or new handlers. The additional exposed/read component relative to the prior aggregate baseline has not been individually reconciled; no separate capability credit is claimed for it. This is a technical report, not the main product support list. See [advanced reference](ADVANCED.md) for live queries.
+Evidence snapshot dated 2026-12-22, captured from the local 0.3.0a38 native runtime and documented in the 0.3.0a39 metadata-only release. Counts describe the observed evidence registry, not a clean installation or new handlers. The additional exposed/read component relative to the prior aggregate baseline has not been individually reconciled; the table conservatively excludes it (observed registry: Orca 653 exposed / 653 read; reconciled table: 652 / 652). This is a technical report, not the main product support list. See [advanced reference](ADVANCED.md) for live queries.
 
 <!-- SLYTO-COVERAGE-START -->
 ## Component coverage
@@ -13,7 +13,7 @@ Each unique native component is counted once per exact installed slicer version.
 | Bambu Studio | 02.09.02.65 | 583 | 544 | 300 |
 | ElegooSlicer | 1.5.3.5 | 435 | 428 | 292 |
 | Flash Studio Desktop | 1.7.25 | 364 | 364 | 282 |
-| OrcaSlicer | 2.5.4 | 653 | 653 | 244 |
+| OrcaSlicer | 2.5.4 | 652 | 652 | 244 |
 | OrcaSlicer (official experimental) | 02.08.01.55 | 1493 | 1491 | 712 |
 | PrusaSlicer | 2.9.8 | 231 | 231 | 196 |
 | QIDI Studio | 02.07.02.73 | 502 | 495 | 177 |
