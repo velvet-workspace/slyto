@@ -70,6 +70,24 @@ class CoverageTests(unittest.TestCase):
                 ({"execution_attempted":True},None)]):
             self.assertEqual(runtime_setting_keys(rows,Path(".")),{"a","b"})
 
+    def test_catalog_does_not_erase_runtime_proof_or_count_source_only(self):
+        from universal_slicer.coverage import catalog_setting_evidence
+        rows = [
+            {"tool": "profile_process_inspect", "result": {"effective_values": {"declared": 1, "runtime_read": 2, "api_key": "secret"}}},
+            {"tool": "profile_process_configure_copy", "result": {"requested_changes": {"runtime_write": 3}, "applied_settings": {"runtime_write": 3}, "requested_effects_verified": True}},
+        ]
+        with patch("universal_slicer.coverage.assess", return_value=({"operation_verified": True}, None)):
+            source, runtime, read, write, failed = catalog_setting_evidence(
+                rows, Path("."), {"declared": [{"type": "coInt"}], "source_only": [{"type": "coInt"}]})
+            self.assertEqual(source, {"declared", "source_only"})
+            self.assertEqual(runtime, {"declared", "runtime_read", "runtime_write"})
+            self.assertEqual(read, {"declared", "runtime_read"})
+            self.assertEqual(write, {"runtime_write"})
+            self.assertEqual(failed, set())
+            components = component_rows(read, write, [])
+            self.assertEqual({c["key"] for c in components}, {"setting:declared", "setting:runtime_read", "setting:runtime_write"})
+            self.assertNotIn("api_key", runtime)
+
     def test_three_component_metrics_deduplicate_aliases_and_keys(self):
         rows=component_rows({"a","b"},{"b"},[
             {"name":"project_export_stl","status":"verified"},

@@ -25,6 +25,7 @@ SOURCES = {
     "qidi": ("QIDI Studio", "02.07.02.73", "QIDITECH/QIDIStudio", "403b619d56147160bb883e94f95a7951245bc6d0", "683c4841"),
 }
 SOURCES.update({'orca254': ('OrcaSlicer', '2.5.4', 'OrcaSlicer/OrcaSlicer', '74449c731fb5ebcbb13dd950aa2016feef83a76c', 'd2c507b24299a777e6cedb5ab5de7fdff3bad456'), 'prusa298': ('PrusaSlicer', '2.9.8', 'prusa3d/PrusaSlicer', '9d6d12461f0ac466fa3f923a266a6ba818ef464a', '3bd4ae0a67d2f4d993b2af3a1bf4574fc294db4f'), 'snapmaker243': ('Snapmaker Orca', '2.4.3', 'Snapmaker/OrcaSlicer', '4e2cec3ab81a332c18b27d05e69ddbc63438189a', '32f6da7a388bb3101ecc6e4b10a27df124027cce')})
+SOURCES["elegoo1535"] = ("ElegooSlicer", "1.5.3.5", "elegooofficial/ElegooSlicer", "3f1042e9e44c4ad10a721d7c9432c8fe15205202", "90b64eab5e3aeb7bab450a2ee535d41d10cb4205")
 _LITERAL = r'"(?:\\.|[^"\\])*"'
 # Preserve line/column offsets, and do not treat comment-like text in literals
 # as comments or registration-like text in literals as registrations.

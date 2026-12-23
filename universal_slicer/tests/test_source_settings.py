@@ -248,9 +248,9 @@ def->enum_values.emplace_back("second");
 
     def test_exact_release_catalog_and_pagination(self):
         data = json.loads(catalog.CATALOG_PATH.read_text())
-        expected = {'bambu': 765, 'orca': 966, 'prusa': 566, 'qidi': 708, 'snapmaker': 770, 'orca254': 967, 'prusa298': 566, 'snapmaker243': 770}
+        expected = {'bambu': 765, 'orca': 966, 'prusa': 566, 'qidi': 708, 'snapmaker': 770, 'orca254': 967, 'prusa298': 566, 'snapmaker243': 770, 'elegoo1535': 832}
         self.assertEqual({k: v["registered_key_count"] for k,v in data["targets"].items()}, expected)
-        self.assertEqual(sum(expected.values()), 6078)
+        self.assertEqual(sum(expected.values()), 6910)
         for slug, target in data["targets"].items():
             self.assertEqual(len(target["settings"]) + target["excluded_key_count"], expected[slug])
             self.assertTrue(target["git_blob"].startswith(catalog.SOURCES[slug][-1]))
