@@ -30,6 +30,8 @@ PRUSA298_PROCESS_PROPERTIES.update({'automatic_extrusion_widths': {'type': 'bool
 PRUSA298_PROCESS_PROPERTIES.update({'seam_gap_distance': {'oneOf': [{'type': 'number'}, {'type': 'string', 'pattern': '^-?[0-9]+(?:\\.[0-9]+)?%$'}]}})
 # Exact Prusa 2.9.8 PrintConfig (coInt, min 0) and TabPrint Extruders.
 PRUSA298_PROCESS_PROPERTIES.update({'bed_temperature_extruder': {'type': 'integer', 'minimum': 0}})
+# Prusa 2.9.8 native saved-profile booleans; object-specific effect not claimed.
+PRUSA298_PROCESS_PROPERTIES.update({'wipe_into_infill': {'type':'boolean'},'wipe_into_objects': {'type':'boolean'}})
 PROPERTIES.update(PRUSA298_PROCESS_PROPERTIES)
 CHANGES={"type":"object","properties":PROPERTIES,"additionalProperties":False,"minProperties":1}
 def parse(p):

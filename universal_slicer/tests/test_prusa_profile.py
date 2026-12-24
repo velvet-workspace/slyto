@@ -65,3 +65,13 @@ class PrusaProfileTests(unittest.TestCase):
                 jsonschema.validate({"bed_temperature_extruder":value},CHANGES)
         with self.assertRaisesRegex(ValueError,"2.9.8 native qualification"):
             configure({"family":"prusa","version":"2.9.7"},"none.ini","out.ini",{"bed_temperature_extruder":1},".")
+
+    def test_prusa298_wipe_saved_profile_booleans(self):
+        for key in ("wipe_into_infill", "wipe_into_objects"):
+            for value in (True, False):
+                jsonschema.validate({key: value}, CHANGES)
+            for value in (0, 1, "true", None):
+                with self.assertRaises(jsonschema.ValidationError):
+                    jsonschema.validate({key: value}, CHANGES)
+            with self.assertRaisesRegex(ValueError, "2.9.8 native qualification"):
+                configure({"family": "prusa", "version": "2.9.7"}, "none.ini", "out.ini", {key: True}, ".")
