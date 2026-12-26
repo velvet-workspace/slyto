@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a44 - Repair one defect in native_inspect
+
+- `universal_slicer/native_inspect.py`: one defect that the automatic audit of the installed file found, with a test.
+
 ## 0.3.0a43 - Repair one defect in facade
 
 - `universal_slicer/facade.py`: one defect that the automatic audit of the installed file found, with a test.
