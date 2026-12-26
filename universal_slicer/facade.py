@@ -41,6 +41,7 @@ class Facade:
     def catalog(self, a):
         jsonschema.validate(a, CATALOG_SCHEMA)
         rows = []
+        unfiltered = not a.get("group") and not a.get("operation")
         for group, ops in self.operations.items():
             if a.get("group") and group != a["group"]:
                 continue
@@ -53,14 +54,14 @@ class Facade:
                     if "outputSchema" in op:
                         row["outputSchema"] = op["outputSchema"]
                 rows.append(row)
-        if a.get("operation") == "catalog" and a.get("group", "read") == "read":
+        if unfiltered or (a.get("operation") == "catalog" and a.get("group", "read") == "read"):
             rows.append({"group":"read","operation":"catalog","description":"Discover exact operation names, group membership and input schemas.","inputSchema":copy.deepcopy(CATALOG_SCHEMA)})
-        if a.get("operation") == "coverage" and a.get("group", "read") == "read":
+        if unfiltered or (a.get("operation") == "coverage" and a.get("group", "read") == "read"):
             from .coverage import QUERY_SCHEMA
             rows.append({"group":"read","operation":"coverage","description":"Evidence-backed operation and setting coverage by exact slicer version.","inputSchema":QUERY_SCHEMA})
         status_group = a.get("group") in (None, "", "print")
         status_op = a.get("operation") in (None, "", "status")
-        if status_group and status_op and (a.get("group") == "print" or a.get("operation") == "status"):
+        if status_group and status_op and (unfiltered or a.get("group") == "print" or a.get("operation") == "status"):
             rows.append({"group":"print","operation":"status","description":"Report actual printer-dispatch availability. No physical dispatch backend is verified in this release.","inputSchema":{"type":"object","additionalProperties":False}})
         if a.get("operation") and not rows:
             raise ValueError("Unknown operation in catalog")
