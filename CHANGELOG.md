@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a49 - Repair one defect in cad_profile_helpers
+
+- `universal_slicer/cad_profile_helpers.py`: one defect that the automatic audit of the installed file found, with a test.
+
 ## 0.3.0a48 - Repair one defect in native_inspect
 
 - `universal_slicer/native_inspect.py`: one defect that the automatic audit of the installed file found, with a test.
