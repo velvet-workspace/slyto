@@ -8,7 +8,11 @@ QUALIFIED={
  "ElegooSlicer":{"1.5.3.5"},"Flash Studio Desktop":{"1.7.24","1.7.25"},
  "OrcaSlicer":{"2.5.4"},"PrusaSlicer":{"2.9.8"},
  "QIDI Studio":{"02.07.02.73"},"Snapmaker Orca":{"2.4.3"}}
+def _nonfinite(value):
+    return isinstance(value,float) and (value!=value or value==float("inf") or value==float("-inf"))
 def _eligible(key,value):
+    if _nonfinite(value) or isinstance(value,list) and any(_nonfinite(v) for v in value):
+        return False
     return (key not in META and not key.endswith("_settings_id") and
             not _EXCLUDED.search(key) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_-]*",key)
             and (isinstance(value,(str,int,float,bool)) or
