@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a42 - Repair one defect in version_cache
+
+- `universal_slicer/version_cache.py`: one defect that the automatic audit of the installed file found, with a test.
+
 ## 0.3.0a41 - Preserve native coverage evidence and add Elegoo source metadata
 
 - Add the exact ElegooSlicer 1.5.3.5 source settings catalog (814 retained declarations), with pinned upstream source identity and license notice. Source metadata alone is not native exposure or control evidence.
