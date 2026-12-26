@@ -129,7 +129,9 @@ def inspect_project_native(target: dict, input_path: str | Path, workspace: str 
             if result["paint"]["status"] == "verified":
                 result["paint_summary"] = _paint_summary(result["paint"]["data"])
             else:
-                result["error"] = "Requested native paint inspection did not return verified JSON"
+                # Keep the earlier reason (for example the bounds mismatch) and append the paint reason.
+                paint_error = "Requested native paint inspection did not return verified JSON"
+                result["error"] = f"{result['error']}; {paint_error}" if result.get("error") else paint_error
                 if result["status"] == "verified":
                     result["status"] = "partial"
         return result
