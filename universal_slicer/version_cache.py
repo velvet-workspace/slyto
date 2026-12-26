@@ -80,7 +80,7 @@ def _validate(report, target, workspace):
                     and node.get("name") == "OrcaSlicer"}
     if own_versions != {version}:
         raise ValueError("Retained 3MF OrcaSlicer metadata does not match the reported version")
-    return version, path
+    return version, path, members[0]
 
 
 def enrich_native_version_evidence(inventory: dict, workspace: str | Path) -> dict:
@@ -109,11 +109,11 @@ def enrich_native_version_evidence(inventory: dict, workspace: str | Path) -> di
             target = targets.get(report.get("slicer_id"))
             if target is None or str(target.get("version") or "").casefold() not in _UNKNOWN:
                 continue
-            version, artifact = _validate(report, target, root)
+            version, artifact, metadata_member = _validate(report, target, root)
             target.update(version=version, version_source="native_export_3mf_OrcaSlicer_metadata",
                           version_evidence={"report_path": str(report_path), "report_sha256": _sha256(report_path),
                                             "artifact_path": str(artifact), "artifact_sha256": report["artifact"]["sha256"],
-                                            "metadata_member": "3D/3dmodel.model", "metadata_key": "OrcaSlicer",
+                                            "metadata_member": metadata_member, "metadata_key": "OrcaSlicer",
                                             "binary_identity": report["binary_identity"]})
         except (OSError, ValueError, TypeError, KeyError, AttributeError, ET.ParseError, zipfile.BadZipFile) as error:
             warnings.append(f"Native version evidence rejected ({location}): {error}")
