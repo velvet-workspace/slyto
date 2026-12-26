@@ -54,7 +54,9 @@ def recognize_h2d_native_startup_clearance(
             or tuple(machine.get("bed_size_mm", [])) != (350.0, 320.0)
         ):
             return None
-        native_machine = Path(profile["native_config"]).resolve(strict=True)
+        # A relative native_config is beside the profile file, not the caller's
+        # working directory; an absolute path is unchanged by the join.
+        native_machine = (profile_path.parent / profile["native_config"]).resolve(strict=True)
         native_data = json.loads(native_machine.read_text(encoding="utf-8"))
         start_code = native_data.get("machine_start_gcode", "")
         if isinstance(start_code, list):
