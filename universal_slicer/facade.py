@@ -7,6 +7,7 @@ import jsonschema
 SLICE = {"slice_local", "orca_experimental_slice"}
 READ_EXTRA = {"project_live_result"}
 GROUPS = ("read", "write", "slice", "print")
+CATALOG_SCHEMA = {"type":"object","properties":{"group":{"enum":list(GROUPS)},"operation":{"type":"string"},"include_schema":{"type":"boolean"}},"additionalProperties":False}
 
 class Facade:
     def __init__(self, service):
@@ -38,7 +39,7 @@ class Facade:
         return result
 
     def catalog(self, a):
-        jsonschema.validate(a, {"type":"object","properties":{"group":{"enum":list(GROUPS)},"operation":{"type":"string"},"include_schema":{"type":"boolean"}},"additionalProperties":False})
+        jsonschema.validate(a, CATALOG_SCHEMA)
         rows = []
         for group, ops in self.operations.items():
             if a.get("group") and group != a["group"]:
@@ -52,6 +53,8 @@ class Facade:
                     if "outputSchema" in op:
                         row["outputSchema"] = op["outputSchema"]
                 rows.append(row)
+        if a.get("operation") == "catalog" and a.get("group", "read") == "read":
+            rows.append({"group":"read","operation":"catalog","description":"Discover exact operation names, group membership and input schemas.","inputSchema":copy.deepcopy(CATALOG_SCHEMA)})
         if a.get("operation") == "coverage" and a.get("group", "read") == "read":
             from .coverage import QUERY_SCHEMA
             rows.append({"group":"read","operation":"coverage","description":"Evidence-backed operation and setting coverage by exact slicer version.","inputSchema":QUERY_SCHEMA})
