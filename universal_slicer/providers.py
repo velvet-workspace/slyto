@@ -27,12 +27,17 @@ class SliceCraft:
     def invoke(self, command: list[str], payload: dict | None = None) -> dict | list:
         if not self.available:
             raise RuntimeError("Existing SliceCraft CLI is not configured or available")
-        cp = subprocess.run(
-            [str(self.path), *command],
-            input=json.dumps(payload) if payload is not None else None,
-            text=True, encoding="utf-8", errors="replace", capture_output=True,
-            timeout=120, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-        )
+        try:
+            cp = subprocess.run(
+                [str(self.path), *command],
+                input=json.dumps(payload) if payload is not None else None,
+                text=True, encoding="utf-8", errors="replace", capture_output=True,
+                timeout=120, check=False, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            )
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                f"SliceCraft command {command!r} timed out after 120 seconds"
+            ) from exc
         try:
             result = json.loads(cp.stdout)
         except ValueError as exc:
