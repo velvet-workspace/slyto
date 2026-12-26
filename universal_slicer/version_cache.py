@@ -71,7 +71,11 @@ def _validate(report, target, workspace):
         members = [name for name in archive.namelist() if name.casefold() == "3d/3dmodel.model"]
         if len(members) != 1:
             raise ValueError("Retained native 3MF must contain one root model")
-        model = ET.fromstring(archive.read(members[0]))
+        try:
+            data = archive.read(members[0])
+        except RuntimeError as error:
+            raise ValueError(f"Retained native 3MF member {members[0]} cannot be read (encrypted or unsupported)") from error
+        model = ET.fromstring(data)
     own_versions = {node.text for node in model if node.tag.rsplit("}", 1)[-1] == "metadata"
                     and node.get("name") == "OrcaSlicer"}
     if own_versions != {version}:
