@@ -93,7 +93,41 @@ def inspect_project_native(target: dict, input_path: str | Path, workspace: str 
     if str(target.get("name", "")).casefold() != "orcaslicer" and identity not in {"orca", "orcaslicer", "orca-slicer"}:
         raise native.NativeCliError("Native JSON mesh/paint inspection is not verified for this slicer")
     source = Path(input_path).expanduser().resolve()
-    saved = inspect_3mf(source)
+    input_error = None
+    try:
+        saved = inspect_3mf(source)
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
+        # geometry.inspect_3mf raises GeometryError, a ValueError, for a missing
+        # or non-3MF path, and converts zipfile.BadZipFile the same way.
+        input_error = error
+    except Exception as error:
+        # Catch a raw zipfile.BadZipFile if a reader ever surfaces it unwrapped.
+        if type(error).__name__ != "BadZipFile":
+            raise
+        input_error = error
+    if input_error is not None:
+        error = input_error
+        failed = {"status": "failed", "method": "stock_orca_native_json_inspection",
+                  "scope": "saved_project", "profile_source": "saved_project",
+                  "verification_scope": "native_structured_readback_and_saved_single_instance_bounds",
+                  "target": {key: target[key] for key in ("id", "name", "path", "version", "family") if key in target},
+                  "input": {"path": str(source), "sha256": None, "size_bytes": None},
+                  "saved_geometry": None, "include_paint": include_paint,
+                  "gui_session_modified": False, "evidence_directory": None,
+                  "receipt_path": None,
+                  "coordinate_frames": {"mesh_bbox_world": "native instance 0 in plate coordinates",
+                      "planes": "object coordinates; plane areas include instance-0 scale",
+                      "paint": "mesh_local; each volume's untransformed mesh"},
+                  "limitations": ["Saved project only; no unsaved GUI state or selection.",
+                      "Native planes and paint retain their reported coordinate frames.",
+                      "Bounds/counts are not a manifold, repair-history or print-readiness certification.",
+                      "Paint summary does not implement texture, painted-modifier, brim-ear or brush-editing contracts."],
+                  "mesh": {"status": "skipped"},
+                  "input_unchanged": source.is_file(),
+                  "error": f"Saved project input could not be read: {source}: {error}"}
+        if include_paint:
+            failed["paint"] = {"status": "skipped"}
+        return failed
     run_dir = Path(workspace).expanduser().resolve() / "native-inspections" / uuid.uuid4().hex
     run_dir.mkdir(parents=True)
     # Loading a different printer profile can recenter a 3MF when its bed size

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a48 - Repair one defect in native_inspect
+
+- `universal_slicer/native_inspect.py`: one defect that the automatic audit of the installed file found, with a test.
+
 ## 0.3.0a47 - Repair one defect in version_cache
 
 - `universal_slicer/version_cache.py`: one defect that the automatic audit of the installed file found, with a test.
