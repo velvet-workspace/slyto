@@ -55,9 +55,13 @@ class Facade:
         if a.get("operation") == "coverage" and a.get("group", "read") == "read":
             from .coverage import QUERY_SCHEMA
             rows.append({"group":"read","operation":"coverage","description":"Evidence-backed operation and setting coverage by exact slicer version.","inputSchema":QUERY_SCHEMA})
+        status_group = a.get("group") in (None, "", "print")
+        status_op = a.get("operation") in (None, "", "status")
+        if status_group and status_op and (a.get("group") == "print" or a.get("operation") == "status"):
+            rows.append({"group":"print","operation":"status","description":"Report actual printer-dispatch availability. No physical dispatch backend is verified in this release.","inputSchema":{"type":"object","additionalProperties":False}})
         if a.get("operation") and not rows:
             raise ValueError("Unknown operation in catalog")
-        return {"status":"ok","public_tools":list(GROUPS),"operation_count":sum(map(len,self.operations.values())),"operations":rows,"physical_print_available":False,"meta_operations":["catalog","coverage"]}
+        return {"status":"ok","public_tools":list(GROUPS),"operation_count":sum(map(len,self.operations.values())),"operations":rows,"physical_print_available":False,"meta_operations":["catalog","coverage","status"]}
 
     def call(self, name, payload):
         operation = payload["operation"]
