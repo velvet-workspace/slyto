@@ -7,7 +7,7 @@ from universal_slicer import native_configure as m
 
 class BridgeDensityBounds(unittest.TestCase):
     def test_exact_native_bounds(self):
-        for name,version,limits in [("OrcaSlicer","2.5.2",(125,125)),("OrcaSlicer","2.5.4",(125,125)),("Snapmaker Orca","2.4.2",(120,100))]:
+        for name,version,limits in [("OrcaSlicer","2.5.2",(125,125)),("OrcaSlicer","2.5.4",(125,125)),("OrcaSlicer","2.5.5",(125,125)),("Snapmaker Orca","2.4.2",(120,100))]:
             target={"name":name,"version":version}
             for key,limit in zip(("bridge_density","internal_bridge_density"),limits):
                 with self.subTest(name=name,key=key):

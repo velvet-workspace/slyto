@@ -298,8 +298,10 @@ class ConfigureContracts(unittest.TestCase):
             specs = module.normalize_changes(changes, target=target)
             self.assertEqual([specs[k]["native_json_value"] for k in changes], expected)
             for k in changes:
-                expected_targets = targets + ([{"name": "OrcaSlicer", "version": "2.5.4"}]
-                                              if k in {"internal_bridge_flow", "bridge_density", "internal_bridge_density"} else [])
+                expected_targets = list(targets)
+                if k in {"internal_bridge_flow", "bridge_density", "internal_bridge_density"}:
+                    expected_targets.append({"name": "OrcaSlicer", "version": "2.5.4"})
+                expected_targets.append({"name": "OrcaSlicer", "version": "2.5.5"})
                 self.assertEqual(module.CHANGE_PROPERTIES[k]["x-native-targets"], expected_targets)
                 self.assertEqual(module.CHANGE_PROPERTIES[k]["x-native-scopes"], ["process"])
             external_limit, internal_limit = (125, 125) if target["name"] == "OrcaSlicer" else (120, 100)
