@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a56 - Repair one defect in native_inspect
+
+- `universal_slicer/native_inspect.py`: one defect that the automatic audit of the installed file found, with a test.
+
 ## 0.3.0a55 - Shared HTTP relays
 
 - Add opt-in per-call state isolation for relays that share a single MCP connection. Direct HTTP and stdio clients keep their existing selection behavior.
