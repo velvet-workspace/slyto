@@ -21,7 +21,7 @@ from .service import Service
 from .facade import Facade
 
 
-def build_server(service, legacy=False, *, isolate_sessions=False):
+def build_server(service, legacy=False, *, isolate_sessions=False, shared_http=False):
     root = service
     service = root if legacy else Facade(root)
     sessions = {}
@@ -56,7 +56,13 @@ def build_server(service, legacy=False, *, isolate_sessions=False):
             if name not in by_name:
                 raise ValueError("Tool is not available; inspect slicer_capabilities for all source tools")
             jsonschema.validate(arguments, by_name[name]["inputSchema"])
-            handler = for_session(session) if isolate_sessions else service
+            if shared_http:
+                # A relay may multiplex several callers onto one initialized
+                # connection. There is no trustworthy downstream identity.
+                client = root.new_session()
+                handler = client if legacy else Facade(client)
+            else:
+                handler = for_session(session) if isolate_sessions else service
             result = await asyncio.to_thread(handler.call, name, arguments)
             failed = result.get("status") not in {"ok", "verified", "planned", "pending", "dispatched"}
         except Exception as exc:
@@ -94,7 +100,7 @@ async def serve(service, legacy=False):
 
 
 
-def serve_http(service, port, legacy=False):
+def serve_http(service, port, legacy=False, *, shared_http=False):
     """Native local MCP Streamable HTTP transport, never binds outside loopback."""
     from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
     from mcp.server.transport_security import TransportSecuritySettings
@@ -102,7 +108,8 @@ def serve_http(service, port, legacy=False):
     from starlette.routing import Route
     import uvicorn
     manager = StreamableHTTPSessionManager(
-        app=build_server(service, legacy, isolate_sessions=True), json_response=True,
+        app=build_server(service, legacy, isolate_sessions=True, shared_http=shared_http),
+        json_response=True,
         security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,
             allowed_hosts=["127.0.0.1:*", "localhost:*"], allowed_origins=[]))
     class Endpoint:
@@ -120,6 +127,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", default=str(Path.home() / "Slyto" / "jobs"))
     parser.add_argument("--http", type=int, metavar="PORT", help="Serve native local MCP on 127.0.0.1:PORT/mcp")
+    parser.add_argument("--shared-http", action="store_true",
+                        help="Isolate each tool call when clients share one HTTP session")
     parser.add_argument("--legacy-tools", action="store_true", help="Expose individual legacy tool names instead of four public tools")
     parser.add_argument("--slicecraft-cli")
     parser.add_argument("--discovery-root", action="append", default=[])
@@ -130,6 +139,8 @@ def main(argv=None):
     parser.add_argument("--orca-experimental-binary")
     parser.add_argument("--orca-experimental-sha256")
     args = parser.parse_args(argv)
+    if args.shared_http and args.http is None:
+        parser.error("--shared-http requires --http")
     if args.http is not None and not 1024 <= args.http <= 65535:
         parser.error("HTTP port must be 1024–65535")
     if args.http is not None and args.call:
@@ -153,7 +164,7 @@ def main(argv=None):
         if result.get("status") not in {"ok", "verified", "planned", "pending", "dispatched"}:
             raise SystemExit(2)
     elif args.http is not None:
-        serve_http(service, args.http, args.legacy_tools)
+        serve_http(service, args.http, args.legacy_tools, shared_http=args.shared_http)
     else:
         asyncio.run(serve(service, args.legacy_tools))
 

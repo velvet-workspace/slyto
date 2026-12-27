@@ -104,6 +104,8 @@ Or build from the repository with `pip install .`. Native slicers are installed 
 
   `http://127.0.0.1:13633/mcp`
 
+When a relay pools clients onto one MCP connection, start Slyto with `slyto --http 13633 --shared-http`. Each tool call starts with no selected slicer, profile, working project or GUI binding. Pass `slicer_id`, source, profile and a unique output path on each operation that needs them. A selection does not carry over to the next call. Use a dedicated connection without this flag for workflows that need session state. The workspace, evidence and physical devices remain shared. This option does not authenticate users or separate file permissions.
+
 HTTP binds to loopback. Do not forward it directly to the internet; remote access requires a separately secured connection. Use one controlling client for a mutable live GUI session.
 
 ### 3. Discover available operations
