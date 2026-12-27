@@ -129,6 +129,31 @@ class ProfileEditContracts(unittest.TestCase):
         self.assertNotEqual(Path(self.calls[1]["native_settings"][1]).resolve(), self.process.resolve())
         self.assertTrue(all(p.read_bytes() == value for p, value in originals.items()))
 
+    def test_explicit_vector_requires_matching_native_shape(self):
+        key = "fixture_additional_native_field"
+        original_export = self.export
+
+        def native_export(target, source, output, workspace, **kwargs):
+            result = original_export(target, source, output, workspace, **kwargs)
+            data = json.loads(Path(output).read_text())
+            if not isinstance(data[key], list):
+                data[key] = ["17", "21%"]
+                Path(output).write_text(json.dumps(data))
+            return result
+
+        with patch.object(module, "export_settings", side_effect=native_export):
+            result = self.configure({key: [15, 23]})
+            self.assertEqual(result["status"], "verified")
+            self.assertEqual(result["value_verification"][key]["readback"], ["15", "23%"])
+            for bad in ([], [15], [15, 15, 15]):
+                result = self.configure({key: bad})
+                self.assertFalse(result["requested_effects_verified"])
+                self.assertNotIn("process_copy", result)
+            self.ignored.add(key)
+            self.assertFalse(self.configure({key: [15, 23]})["requested_effects_verified"])
+        self.assertFalse(self.configure({key: [15]})["requested_effects_verified"])
+        self.assertEqual(json.loads(self.process.read_text())[key], "17")
+
     def test_typed_speed_scalar_keeps_existing_native_vector_length(self):
         self.process_data["outer_wall_speed"] = ["100"] * 4
         self.process.write_text(json.dumps(self.process_data))

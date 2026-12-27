@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a53 - Native Process profiles and coverage reporting
+
+- Add exact release checks for bridge, seam, wipe and shell edits on Snapmaker Orca 2.4.3, ElegooSlicer 1.5.3.5, Anycubic Slicer Next 2.0.0.7 and Flash Studio Desktop 1.7.26. The supported keys vary by target.
+- Allow explicit arrays for untyped scalar presets when the native engine exports the same number of elements. Validate every value on reopen.
+- Separate unresolved writes from keys with both successful and failed attempts in the live coverage summary.
+
 ## 0.3.0a52 - OrcaSlicer 2.5.5 and Flash Studio Desktop 1.7.26
 
 - Read bundled Orca Process presets from version 2 vendor caches and nested JSON presets.

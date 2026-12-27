@@ -250,7 +250,7 @@ _SETTINGS = (
     # percentage domain, not the Orca/Snapmaker absolute-mm alternative.
     _definition("seam_gap", "percent", scopes=("process",), minimum=0, maximum=100),
     _definition("wipe_speed", "percent", scopes=("process",), minimum=0.01, maximum=100),
-    # Exact Orca 2.5.2 / Snapmaker 2.4.2 only; common bounded process subset.
+    # Exact release gates below restrict the common bounded process subset.
     _definition("internal_bridge_flow", "number", scopes=("process",), minimum=0, maximum=2),
     _definition("bridge_density", "percent", scopes=("process",), minimum=10, maximum=120),
     _definition("internal_bridge_density", "percent", scopes=("process",), minimum=10, maximum=100),
@@ -272,17 +272,35 @@ _BRIDGE_TARGET_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "inte
 _ORCA254_BRIDGE_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "internal_bridge_density"))
 
 
+_PROCESS_RELEASES = (
+    ("Snapmaker Orca", "2.4.3"), ("ElegooSlicer", "1.5.3.5"),
+    ("Anycubic Slicer Next", "2.0.0.7"), ("Flash Studio Desktop", "1.7.26"),
+)
+_SHELL_PERCENT_RELEASES = (
+    ("OrcaSlicer", "2.5.2"), ("OrcaSlicer", "2.5.5"),
+    ("Snapmaker Orca", "2.4.2"), ("Bambu Studio", "02.09.02.65"),
+) + _PROCESS_RELEASES
+
+
 def _bridge_targets(key):
     targets = [("OrcaSlicer", "2.5.2"), ("Snapmaker Orca", "2.4.2")]
     if key in _ORCA254_BRIDGE_KEYS:
         targets.append(("OrcaSlicer", "2.5.4"))
     if key in _BRIDGE_TARGET_KEYS:
         targets.append(("OrcaSlicer", "2.5.5"))
+        for name, version in _PROCESS_RELEASES:
+            if key == "internal_bridge_density" and name in {"Snapmaker Orca", "Flash Studio Desktop"}:
+                continue
+            if key == "dont_filter_internal_bridges" and name == "Flash Studio Desktop":
+                continue
+            targets.append((name, version))
     return targets
 
 
 
 _VERTICAL_SHELL_VALUES = {
+    **{(name.casefold(), version): ("none", "ensure_critical_only", "ensure_moderate", "ensure_all")
+       for name, version in _PROCESS_RELEASES},
     ("orcaslicer", "2.5.5"): ("none", "ensure_critical_only", "ensure_moderate", "ensure_all"),
     ("orcaslicer", "2.5.2"): ("none", "ensure_critical_only", "ensure_moderate", "ensure_all"),
     ("snapmaker orca", "2.4.2"): ("none", "ensure_critical_only", "ensure_moderate", "ensure_all"),
@@ -291,8 +309,7 @@ _VERTICAL_SHELL_VALUES = {
 
 
 _COMMUNITY_PERCENT_KEYS = frozenset(("seam_gap", "wipe_speed"))
-_COMMUNITY_PERCENT_TARGETS = frozenset((("orcaslicer", "2.5.2"), ("orcaslicer", "2.5.5"),
-    ("snapmaker orca", "2.4.2"), ("bambu studio", "02.09.02.65")))
+_COMMUNITY_PERCENT_TARGETS = frozenset((name.casefold(), version) for name, version in _SHELL_PERCENT_RELEASES)
 
 
 def _target_item(item, target):
@@ -356,17 +373,17 @@ def _schema(item):
         result["description"] = "Saved process only; exact targets listed in x-native-targets."
         if item["key"] in {"bridge_density", "internal_bridge_density"}:
             result["maximum"] = 125
-            result["description"] = f"Saved process only; listed OrcaSlicer versions: 10-125%; Snapmaker Orca 2.4.2: 10-{item['maximum']}%. Other targets unsupported."
+            result["description"] = f"Saved process only; listed OrcaSlicer versions: 10-125%; other listed targets: 10-{item['maximum']}%. Other targets unsupported."
     if item["key"] in _COMMUNITY_PERCENT_KEYS:
         result["description"] = "Saved process percentage only; absolute values in native Orca/Snapmaker are not exposed by this action."
         result["x-native-targets"] = [
             {"name": name, "version": version} for name, version in
-            (("OrcaSlicer", "2.5.2"), ("OrcaSlicer", "2.5.5"), ("Snapmaker Orca", "2.4.2"), ("Bambu Studio", "02.09.02.65"))]
+            _SHELL_PERCENT_RELEASES]
     if item["key"] == "ensure_vertical_shell_thickness":
         result["description"] = "Saved process only; enum values differ by exact installed slicer. No cross-family aliasing."
         result["x-native-targets"] = [
             {"name": display, "version": version, "enum": list(_VERTICAL_SHELL_VALUES[(display.casefold(), version)])}
-            for display, version in (("OrcaSlicer", "2.5.2"), ("OrcaSlicer", "2.5.5"), ("Snapmaker Orca", "2.4.2"), ("Bambu Studio", "02.09.02.65"))
+            for display, version in _SHELL_PERCENT_RELEASES
         ]
     result["x-native-scopes"] = list(item["scopes"])
     return result

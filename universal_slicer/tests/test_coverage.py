@@ -120,6 +120,15 @@ class CoverageTests(unittest.TestCase):
                 result=coverage(service,{},{"view":"settings","slicer_id":"fixture"})
             self.assertEqual(result["target"]["settings"]["runtime_only_verified"],1)
             self.assertEqual(result["target"]["settings"]["write_failed"],3)
+            self.assertEqual(result["target"]["settings"]["write_unresolved"],3)
+            self.assertEqual(result["target"]["settings"]["write_mixed"],0)
+            mixed = (*proof[:3], {"runtime_read"}, proof[-1])
+            with patch("universal_slicer.coverage.CATALOG_PATH",catalog), patch("universal_slicer.coverage.catalog_setting_evidence",return_value=mixed):
+                updated=coverage(service,{},{"view":"settings","slicer_id":"fixture"})
+            self.assertEqual(updated["target"]["settings"]["write_failed"],3)
+            self.assertEqual(updated["target"]["settings"]["write_unresolved"],2)
+            self.assertEqual(updated["target"]["settings"]["write_mixed"],1)
+            self.assertEqual(next(x["write"] for x in updated["rows"] if x["key"]=="runtime_read"),"partial")
             self.assertEqual(result["target"]["components"],{"exposed":1,"read_verified":1,"control_verified":0})
             rows={row["key"]:row for row in result["rows"]}
             self.assertEqual(set(rows),{"declared","source_only","runtime_read"})

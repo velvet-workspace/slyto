@@ -14,6 +14,12 @@ The app is a single mutable live session: use one controlling client. Supported 
 
 ## Live coverage tracking
 
+Each stable installation reports distinct settings per exact version. The historical `write_failed` count includes any attempted failures. Its two disjoint subsets are `write_mixed` (also verified at least once) and `write_unresolved` (no verified write). A verified key can still fail for other values or profiles. The settings view labels mixed keys `partial`.
+
+For `profile_process_configure_copy`, inspect the profile first. If the process file stores a scalar and the engine returns an array for an untyped key, supply the explicit array with the exported element count. For example, a Snapmaker Orca 2.4.3 process with `default_acceleration` exported as `["10000"]` accepts `["6000"]`. The copy must pass native reload, with all unrelated effective values preserved.
+
+Some settings require explicit companion edits. For spiral mode on an eligible Orca-family process, request `{"spiral_mode":"1","wall_loops":1,"top_shell_layers":0,"sparse_infill_density":0}` together. A PrusaSlicer 2.9.8 profile with `filament_retract_layer_change = 0` can use `{"spiral_vase":true,"perimeters":1,"top_solid_layers":0,"fill_density":"0%"}` with `prusa_profile_configure_copy`. Check the original values first. Prusa requires each requested field to change.
+
 Use `read` with `{"operation":"coverage","arguments":{}}` for a live exact-version summary.
 
 The default inventory selects the newest known numeric installed release per slicer product. Older or unversioned duplicates are listed separately as legacy; raw discovery and exact slicer ID queries retain access. Pass `include_legacy: true` to return all installed versions. Experimental versions remain individually identified. Selection is not an upstream release check and does not transfer native proof between versions.
