@@ -159,7 +159,15 @@ def inspect_project_native(target: dict, input_path: str | Path, workspace: str 
         else:
             result["error"] = "Native mesh inspection did not return verified JSON"
         if include_paint:
-            result["paint"] = native.inspect_native(file_target, source, run_dir, timeout=timeout, inspect_paint=True)
+            try:
+                result["paint"] = native.inspect_native(file_target, source, run_dir, timeout=timeout, inspect_paint=True)
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
+                # Keep a recorded bounds mismatch and append the paint exception text.
+                bounds_reason = "Native imported bounds differ from the saved project; native coordinates were not relabelled"
+                if result.get("error") == bounds_reason:
+                    result.update(status="failed", error=f"{bounds_reason}; {error}")
+                    return result
+                raise
             if result["paint"]["status"] == "verified":
                 result["paint_summary"] = _paint_summary(result["paint"]["data"])
             else:
