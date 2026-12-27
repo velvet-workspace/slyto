@@ -50,11 +50,12 @@ class SliceCraft:
         if self._tools is None:
             result = self.invoke(["commands"])
             if isinstance(result, list):
-                self._tools = result
+                pending = result
             else:
-                self._tools = result.get("commands", result.get("tools", []))
+                pending = result.get("commands", result.get("tools", []))
             # Some builds return names in `commands`, with schemas via `help`.
-            self._tools = [self.invoke(["help", x]) if isinstance(x, str) else x for x in self._tools]
+            resolved = [self.invoke(["help", x]) if isinstance(x, str) else x for x in pending]
+            self._tools = resolved
         return self._tools
 
     def call(self, name: str, arguments: dict) -> dict:
