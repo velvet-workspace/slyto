@@ -32,3 +32,19 @@ class InstalledProcessTests(unittest.TestCase):
             result=read_installed(prusa,"prusa.ini#print:sample")
             self.assertEqual(result["saved_values"],{"layer_height":"0.25","perimeters":"3"})
             self.assertEqual(result["provenance"]["layer_height"]["path"],"prusa.ini")
+
+class NestedProcessTests(unittest.TestCase):
+    def test_nested_selector_and_stable_samples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)/"resources"/"profiles"/"Flashforge"/"process"
+            nested=base/"A"
+            nested.mkdir(parents=True)
+            (base/"b.json").write_text(json.dumps({"type":"process","layer_height":"0.2"}))
+            (nested/"b.json").write_text(json.dumps({"type":"process","layer_height":"0.3","bridge_angle":"45","api_key":"private"}))
+            target={"name":"Flash Studio Desktop","version":"1.7.25","installation_root":tmp}
+            result=read_installed(target)
+            selector="Flashforge/process/A/b.json"
+            self.assertEqual(result["profiles"],["b.json",selector])
+            self.assertEqual(result["saved_values"],{"layer_height":"0.2","bridge_angle":"45"})
+            self.assertEqual(result["provenance"]["bridge_angle"]["profile"],selector)
+            self.assertEqual(read_installed(target,selector)["saved_values"]["layer_height"],"0.3")

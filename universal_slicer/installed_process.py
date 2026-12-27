@@ -19,14 +19,16 @@ def _eligible(key,value):
                  isinstance(value,list) and all(isinstance(v,(str,int,float,bool)) for v in value)))
 def _json_presets(root,target):
     # Keep legacy Flashforge filenames addressable; other preset identities are vendor-qualified.
-    for path in sorted(root.glob("*/process/*.json")):
+    # Preserve the representative values selected from top-level presets.
+    paths=sorted(root.glob("*/process/**/*.json"), key=lambda p:(len(p.relative_to(root).parts),p))
+    for path in paths:
         if not path.resolve().is_relative_to(root) or path.stat().st_size>2*1024*1024:continue
         raw=path.read_bytes()
         try:data=json.loads(raw.decode("utf-8-sig"))
         except (ValueError,UnicodeError):continue
         if not isinstance(data,dict) or data.get("type")!="process":continue
         key=path.relative_to(root).as_posix()
-        if target["name"]=="Flash Studio Desktop" and path.parent.parent.name=="Flashforge":
+        if target["name"]=="Flash Studio Desktop" and path.parent==root/"Flashforge"/"process":
             key=path.name
         yield key,path,raw,data
 def _prusa_presets(root,target):
