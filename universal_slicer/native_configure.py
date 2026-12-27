@@ -288,12 +288,7 @@ def _bridge_targets(key):
         targets.append(("OrcaSlicer", "2.5.4"))
     if key in _BRIDGE_TARGET_KEYS:
         targets.append(("OrcaSlicer", "2.5.5"))
-        for name, version in _PROCESS_RELEASES:
-            if key == "internal_bridge_density" and name in {"Snapmaker Orca", "Flash Studio Desktop"}:
-                continue
-            if key == "dont_filter_internal_bridges" and name == "Flash Studio Desktop":
-                continue
-            targets.append((name, version))
+        targets.extend(_PROCESS_RELEASES)
     return targets
 
 
