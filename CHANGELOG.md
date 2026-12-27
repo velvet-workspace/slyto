@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a55 - Shared HTTP relays
+
+- Add opt-in per-call state isolation for relays that share a single MCP connection. Direct HTTP and stdio clients keep their existing selection behavior.
+
 ## 0.3.0a54 - Independent HTTP sessions
 
 - Keep the selected slicer, process profiles, working copy and GUI bindings local to each HTTP session.
