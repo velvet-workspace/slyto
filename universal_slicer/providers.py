@@ -38,6 +38,8 @@ class SliceCraft:
             raise RuntimeError(
                 f"SliceCraft command {command!r} timed out after 120 seconds"
             ) from exc
+        except OSError as exc:
+            raise RuntimeError(f"Cannot launch SliceCraft command {command!r}: {exc}") from exc
         try:
             result = json.loads(cp.stdout)
         except ValueError as exc:

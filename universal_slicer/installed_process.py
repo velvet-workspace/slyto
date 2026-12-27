@@ -6,7 +6,7 @@ META={"type","settings_id","from","setting_id","instantiation","inherits","compa
 QUALIFIED={
  "Anycubic Slicer Next":{"2.0.0.7"},"Bambu Studio":{"02.09.02.65"},
  "ElegooSlicer":{"1.5.3.5"},"Flash Studio Desktop":{"1.7.24","1.7.25","1.7.26"},
- "OrcaSlicer":{"2.5.4"},"PrusaSlicer":{"2.9.8"},
+ "OrcaSlicer":{"2.5.4","2.5.5"},"PrusaSlicer":{"2.9.8"},
  "QIDI Studio":{"02.07.02.73"},"Snapmaker Orca":{"2.4.3"}}
 def _nonfinite(value):
     return isinstance(value,float) and (value!=value or value==float("inf") or value==float("-inf"))
@@ -31,6 +31,18 @@ def _json_presets(root,target):
         if target["name"]=="Flash Studio Desktop" and path.parent==root/"Flashforge"/"process":
             key=path.name
         yield key,path,raw,data
+    if (target["name"], target["version"]) == ("OrcaSlicer", "2.5.5"):
+        from .orca_cache import process_entries
+        for path in sorted(root.glob("*.opc")):
+            if not path.resolve().is_relative_to(root) or not path.is_file():
+                continue
+            if path.stat().st_size > 32 * 1024 * 1024:
+                raise ValueError("Oversized vendor cache")
+            raw = path.read_bytes()
+            for subpath, data in process_entries(raw, path.stem):
+                yield path.name + "#" + subpath, path, raw, data
+
+
 def _prusa_presets(root,target):
     catalog=json.loads(CATALOG_PATH.read_text(encoding="utf-8"))["targets"]
     declared=next(v["settings"] for v in catalog.values() if v["name"]==target["name"] and v["version"]==target["version"])
@@ -48,11 +60,13 @@ def read_installed(target,profile=None):
         raise ValueError("Installed process preset reader not yet qualified for this exact slicer/version")
     root=(Path(target["installation_root"])/"resources"/"profiles").resolve(strict=True)
     rows=_prusa_presets(root,target) if target["name"]=="PrusaSlicer" else _json_presets(root,target)
-    values={};provenance={};profiles=[]
+    values={};provenance={};profiles=[];digests={}
     for selector,path,raw,data in rows:
         if profile is not None and selector!=profile:continue
         profiles.append(selector)
-        digest=hashlib.sha256(raw).hexdigest()
+        if path not in digests:
+            digests[path]=hashlib.sha256(raw).hexdigest()
+        digest=digests[path]
         for key,value in data.items():
             if _eligible(key,value) and key not in values:
                 values[key]=value

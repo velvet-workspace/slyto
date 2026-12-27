@@ -796,6 +796,11 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
         slicer_input, nozzle_compatibility = _bambu_empty_nozzle_copy(target, source, run_dir, profile)
         if nozzle_compatibility is not None:
             result["bambu_nozzle_compatibility"] = nozzle_compatibility
+        if identity == ("orcaslicer", "2.5.5") and not plan_only:
+            from . import xplus5
+            profile, compatibility = xplus5.prepare(profile, run_dir)
+            if compatibility:
+                result["xplus5_compatibility"] = compatibility
         # Reuse the real existing builder while binding the exact selected binary.
         argv = helper.build_backend_command(backend=profile.backend, executable=str(target["path"]),
                                              slicer_input=slicer_input, output=staged, profile=profile)
@@ -840,6 +845,11 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             return result
         result["validation"] = helper.validate_gcode_file(candidate, profile)
         _recognize_startup_clearance(result, profile_file, candidate)
+        if "xplus5_compatibility" in result:
+            info = result["xplus5_compatibility"]
+            if info["copied"] and native._sha256(Path(info["path"])) != info["sha256"]:
+                raise native.NativeCliError("Staged X-Plus 5 profile changed during slicing")
+            xplus5.recognize(result, candidate)
         if include_statistics and material_statistics:
             files = list(slice_dir.glob("*.gcode"))
             if len(files) != 1 or files[0] != candidate or candidate.is_symlink():
