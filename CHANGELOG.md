@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0a52 - OrcaSlicer 2.5.5 and Flash Studio Desktop 1.7.26
+
+- Read bundled Orca Process presets from version 2 vendor caches and nested JSON presets.
+- Add the Orca 2.5.5 settings catalog and qualify bridge, seam, wipe and shell changes.
+- Adapt the original X-Plus 5 chamber placeholder on a temporary machine copy. Retain raw clearance diagnostics for the exact OEM startup during local slicing.
+- Support Flash Studio Desktop 1.7.26 Process presets.
+- Report provider launch errors with their command and operating system reason.
+
 ## 0.3.0a51 - Repair one defect in providers
 
 - `universal_slicer/providers.py`: one defect that the automatic audit of the installed file found, with a test.
