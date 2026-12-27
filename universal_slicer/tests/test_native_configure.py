@@ -304,10 +304,7 @@ class ConfigureContracts(unittest.TestCase):
                 expected_targets.append({"name": "OrcaSlicer", "version": "2.5.5"})
                 for name, version in (("Snapmaker Orca", "2.4.3"), ("ElegooSlicer", "1.5.3.5"),
                                       ("Anycubic Slicer Next", "2.0.0.7"), ("Flash Studio Desktop", "1.7.26")):
-                    if (name, k) not in {("Snapmaker Orca", "internal_bridge_density"),
-                                        ("Flash Studio Desktop", "internal_bridge_density"),
-                                        ("Flash Studio Desktop", "dont_filter_internal_bridges")}:
-                        expected_targets.append({"name": name, "version": version})
+                    expected_targets.append({"name": name, "version": version})
                 self.assertEqual(module.CHANGE_PROPERTIES[k]["x-native-targets"], expected_targets)
                 self.assertEqual(module.CHANGE_PROPERTIES[k]["x-native-scopes"], ["process"])
             external_limit, internal_limit = (125, 125) if target["name"] == "OrcaSlicer" else (120, 100)

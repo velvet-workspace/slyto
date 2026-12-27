@@ -275,12 +275,7 @@ class Service:
         self.provider = SliceCraft(slicecraft)
         self.roots = roots or []
         self.inventory = None
-        self.selected = None
-        self.current = None
-        self.profiles = {}
-        self.gui_sessions = {}
-        self.revision = 0
-        self.session_id = uuid.uuid4().hex
+        self._reset_session()
         self.implementation = {"version": __version__, "python": platform.python_version(),
             "platform": platform.platform(), "modules": {p.name: digest(p) for p in sorted(ROOT.glob("*.py"))},
             "upstream_catalog_sha256": digest(ROOT / "upstream/orcamcp_tools.json")}
@@ -294,6 +289,30 @@ class Service:
         self.receipts_dir.mkdir(exist_ok=True)
         self.evidence_roots = [Path(x).expanduser().resolve() for x in (evidence_roots or [])]
         self.refresh_receipts()
+
+    def _reset_session(self):
+        self.selected = None
+        self.current = None
+        self.profiles = {}
+        self.gui_sessions = {}
+        self.revision = 0
+        self.session_id = uuid.uuid4().hex
+
+    def new_session(self):
+        """Isolate the client's selections but retain the workspace, lock and evidence."""
+        session = object.__new__(type(self))
+        # Share only workspace-level resources, read-only metadata and device adapters.
+        for name in ("workspace", "lock", "provider", "implementation", "upstream",
+                     "receipts", "receipts_dir"):
+            setattr(session, name, getattr(self, name))
+        if hasattr(self, "experimental"):
+            session.experimental = self.experimental
+        session.roots = list(self.roots)
+        session.evidence_roots = list(self.evidence_roots)
+        session.inventory = copy.deepcopy(self.inventory)
+        session.receipt_issues = dict(self.receipt_issues)
+        session._reset_session()
+        return session
 
     def refresh_receipts(self):
         """Read authorized local receipt stores only; never rewrite historical receipts."""
@@ -327,7 +346,7 @@ class Service:
                         found[rid] = row
                 except (OSError, ValueError, KeyError, TypeError):
                     self.receipt_issues["invalid"] += 1
-        self.receipts = list(found.values())
+        self.receipts[:] = found.values()
 
     def tools(self) -> list[dict]:
         result = copy.deepcopy(UNIVERSAL)

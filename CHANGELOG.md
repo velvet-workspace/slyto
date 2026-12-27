@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a54 - Independent HTTP sessions
+
+- Keep the selected slicer, process profiles, working copy and GUI bindings local to each HTTP session.
+- Preserve shared workspace evidence and serialized operations across clients.
+- Enable internal bridge density edits for Snapmaker Orca 2.4.3 and Flash Studio Desktop 1.7.26, plus internal bridge filtering for Flash Studio Desktop 1.7.26.
+
 ## 0.3.0a53 - Native Process profiles and coverage reporting
 
 - Add exact release checks for bridge, seam, wipe and shell edits on Snapmaker Orca 2.4.3, ElegooSlicer 1.5.3.5, Anycubic Slicer Next 2.0.0.7 and Flash Studio Desktop 1.7.26. The supported keys vary by target.

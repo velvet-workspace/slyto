@@ -2,6 +2,12 @@
 
 Saved-project editing, native slicing, G-code and native print estimates are supported as documented by the runtime registry. Live GUI support is version-specific. A physical print is not part of the default deployment. Optional SliceCraft integration uses `--slicecraft-cli PATH` and is not bundled. Existing integrations can use `--legacy-tools` temporarily.
 
+## Concurrent HTTP clients
+
+Each initialized HTTP session selects its own slicer, profiles, working project and GUI bindings. A reconnect starts without a selected installation. Tools still use the same local workspace, receipt history and serialized execution lock. A session is not a filesystem access boundary.
+
+Use one MCP session per independent client. A proxy that multiplexes several users on one upstream session shares its selections. Pass an explicit `slicer_id`, `source` and `profile` where supported. Use separate upstream sessions for stateful workflows. The experimental app remains a single live application.
+
 ## Experimental Orca live adapter (optional)
 
 Normal use does not require an experimental Orca installation. The optional adapter accesses official experimental native loopback MCP capabilities for testing and adoption, with explicit binary and SHA-256 pin.

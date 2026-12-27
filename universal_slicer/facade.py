@@ -71,7 +71,8 @@ class Facade:
         args = payload.get("arguments", {})
         if name == "read" and operation == "coverage":
             from .coverage import coverage
-            return coverage(self.service, self.operations, args)
+            with self.service.lock:
+                return coverage(self.service, self.operations, args)
         if name == "read" and operation == "catalog":
             return self.catalog(args)
         if name == "print" and operation == "status":

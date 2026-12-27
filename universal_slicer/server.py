@@ -4,6 +4,8 @@ from __future__ import annotations
 import argparse
 import asyncio
 import inspect
+import threading
+import weakref
 import json
 import sys
 from pathlib import Path
@@ -19,20 +21,43 @@ from .service import Service
 from .facade import Facade
 
 
-def build_server(service, legacy=False):
-    service = service if legacy else Facade(service)
+def build_server(service, legacy=False, *, isolate_sessions=False):
+    root = service
+    service = root if legacy else Facade(root)
+    sessions = {}
+    session_lock = threading.RLock()
+
+    def discard(key):
+        with session_lock:
+            sessions.pop(key, None)
+
+    def for_session(session):
+        # Both SDK generations retain the initialize params on the connection.
+        # SDK 2's session proxy itself is recreated on each request. Use object
+        # identity, never the client's self-reported name or a raw HTTP header.
+        owner = session.client_params
+        if owner is None:
+            raise ValueError("Initialize an MCP session before calling tools")
+        key = id(owner)
+        with session_lock:
+            if key not in sessions:
+                client = root.new_session()
+                sessions[key] = client if legacy else Facade(client)
+                weakref.finalize(owner, discard, key)
+            return sessions[key]
     definitions = service.tools()
     by_name = {t["name"]: t for t in definitions}
 
     async def tools_list():
         return [types.Tool(**{k: v for k, v in t.items() if k in {"name", "description", "inputSchema", "outputSchema", "annotations"}}) for t in definitions]
 
-    async def tool_call(name, arguments):
+    async def tool_call(name, arguments, session=None):
         try:
             if name not in by_name:
                 raise ValueError("Tool is not available; inspect slicer_capabilities for all source tools")
             jsonschema.validate(arguments, by_name[name]["inputSchema"])
-            result = await asyncio.to_thread(service.call, name, arguments)
+            handler = for_session(session) if isolate_sessions else service
+            result = await asyncio.to_thread(handler.call, name, arguments)
             failed = result.get("status") not in {"ok", "verified", "planned", "pending", "dispatched"}
         except Exception as exc:
             result = {"status": "error", "error_type": type(exc).__name__, "error": str(exc)}
@@ -47,14 +72,18 @@ def build_server(service, legacy=False):
             return types.ListToolsResult(tools=await tools_list())
 
         async def on_call_tool(context, params):
-            return await tool_call(params.name, params.arguments or {})
+            return await tool_call(params.name, params.arguments or {}, context.session if isolate_sessions else None)
 
         server = Server("slyto", version=__version__, on_list_tools=on_list_tools,
                         on_call_tool=on_call_tool, get_tool_input_schema=lambda name: by_name.get(name, {}).get("inputSchema"))
     else:
         server = Server("slyto", version=__version__)
         server.list_tools()(tools_list)
-        server.call_tool()(tool_call)
+        async def on_legacy_call(name, arguments):
+            session = server.request_context.session if isolate_sessions else None
+            return await tool_call(name, arguments, session)
+
+        server.call_tool()(on_legacy_call)
     return server
 
 
@@ -73,7 +102,7 @@ def serve_http(service, port, legacy=False):
     from starlette.routing import Route
     import uvicorn
     manager = StreamableHTTPSessionManager(
-        app=build_server(service, legacy), json_response=True,
+        app=build_server(service, legacy, isolate_sessions=True), json_response=True,
         security_settings=TransportSecuritySettings(enable_dns_rebinding_protection=True,
             allowed_hosts=["127.0.0.1:*", "localhost:*"], allowed_origins=[]))
     class Endpoint:
