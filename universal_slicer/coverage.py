@@ -362,6 +362,7 @@ def coverage(service, operations, args):
                              "runtime_mapped":len(runtime_keys) if entry is None else None,
                              "runtime_only_verified":len((read|write)-source_keys) if entry else None,
                              "read_verified":len(read),"write_verified":len(write),"write_failed":len(failed),
+                             "write_mixed":len(write & failed),"write_unresolved":len(failed - write),
                              "excluded":entry["excluded_key_count"] if entry else None}}
         extra = set()
         if target["name"]=="PrusaSlicer" and target["version"]=="2.9.7" and "prusa_profile_configure_copy" in names:

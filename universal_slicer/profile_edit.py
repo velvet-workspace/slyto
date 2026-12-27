@@ -162,8 +162,15 @@ def _specifications(changes, context):
     specifications = setting_types.normalize_changes(typed, mode="orca", scope="process", target=context["target"]) if typed else {}
     for key, value in changes.items():
         if key not in typed:
-            specifications[key] = {"kind": "native_literal", "requested_key": key, "requested_value": value,
-                                   "native_json_value": _native_literal(value, context["process"][key])}
+            existing = context["process"][key]
+            spec = {"kind": "native_literal", "requested_key": key, "requested_value": value}
+            if isinstance(value, list) and not isinstance(existing, list):
+                # Some OEM presets store a scalar where this engine exports a vector.
+                # Only the original native export can establish the required shape.
+                spec["requires_native_vector"] = True
+            else:
+                spec["native_json_value"] = _native_literal(value, existing)
+            specifications[key] = spec
     if set(specifications) != set(changes):
         raise native.NativeCliError("Use existing native process key names, not aliases for a different profile key")
     return specifications
@@ -187,6 +194,12 @@ def configure_process_profile_copy(target, profile_path, source, changes, worksp
         modified = copy.deepcopy(context["process"])
         native_values = {}
         for key, spec in specifications.items():
+            if spec.get("requires_native_vector"):
+                vector = before[key]
+                requested = spec["requested_value"]
+                if not isinstance(vector, list) or not vector or len(requested) != len(vector):
+                    raise native.NativeCliError(f"{key} requires the exact exported vector length")
+                spec["native_json_value"] = [_native_literal(v, template) for v, template in zip(requested, vector)]
             native_values[key] = (spec["native_json_value"] if spec["kind"] == "native_literal"
                                   else setting_types.native_setting_value(spec, context["process"][key]))
             modified[key] = native_values[key]
