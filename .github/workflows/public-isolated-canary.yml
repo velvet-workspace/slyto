@@ -1,17 +1,26 @@
 name: Public isolated runner canary
 on:
   workflow_dispatch:
+    inputs:
+      platform:
+        description: Target isolated guest
+        type: choice
+        required: true
+        default: linux
+        options: [linux, macos, windows]
 permissions:
   contents: read
 jobs:
-  linux-canary:
-    if: github.ref == 'refs/heads/main'
+  isolated:
+    name: ${{ inputs.platform }}-canary
+    if: github.ref == 'refs/heads/main' && contains(fromJSON('["linux","windows","macos"]'), inputs.platform)
     runs-on:
       group: velvet-public-isolated
-      labels: vf-public-linux-x64
-    timeout-minutes: 10
+      labels: ${{ inputs.platform == 'macos' && 'vf-public-macos-arm64-slyto' || inputs.platform == 'windows' && 'vf-public-windows-x64-slyto' || 'vf-public-linux-x64' }}
+    timeout-minutes: 20
     steps:
       - name: Verify runner identity and isolation
+        if: inputs.platform == 'linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -22,10 +31,30 @@ jobs:
           if findmnt -rn -o FSTYPE | grep -Eq '^(9p|virtiofs|cifs|nfs|fuse.sshfs)$'; then echo 'Unexpected host mount'; exit 1; fi
           curl -fsS --max-time 15 -o /dev/null https://github.com
           echo 'ISOLATED_LINUX_CANARY_PASS'
+      - name: Verify standard macOS account and mounts
+        if: inputs.platform == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = macOS
+          test "$RUNNER_ARCH" = ARM64
+          test "$(id -un)" = gha-public
+          if id -Gn | tr ' ' '\n' | grep -qx admin; then exit 1; fi
+          if sudo -n true 2>/dev/null; then exit 1; fi
+          if mount | grep -Eq '\((virtiofs|smbfs|nfs|9p)[,)]'; then exit 1; fi
+      - name: Verify standard Windows account
+        if: inputs.platform == 'windows'
+        shell: powershell
+        run: |
+          if ($env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64' -or $env:USERNAME -ne 'gha-public') { throw 'Unexpected guest' }
+          $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+          if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Administrative runner' }
+          if (Get-PSDrive -PSProvider FileSystem | Where-Object DisplayRoot) { throw 'Network drive attached' }
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
       - name: Build and install standalone wheel
+        if: inputs.platform == 'linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -37,10 +66,50 @@ jobs:
           python -c "import pathlib, subprocess, sys; wheels=list(pathlib.Path('dist').glob('*.whl')); assert len(wheels)==1; subprocess.check_call([sys.executable,'-m','pip','install',str(wheels[0])])"
           python -m pip check
       - name: Unit and protocol regressions
+        if: inputs.platform == 'linux'
         run: python -m unittest discover -s universal_slicer/tests -q
       - name: Installed wheel entry point and MCP smoke
+        if: inputs.platform == 'linux'
         working-directory: ${{ runner.temp }}
         run: |
           slyto --help
           python -I "${{ github.workspace }}/.github/installed-wheel-smoke.py"
           echo 'ISOLATED_LINUX_BUILD_TEST_PASS'
+      - name: Build wheel, run regressions and verify installed MCP (macos)
+        if: inputs.platform == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/env89"
+          source "$RUNNER_TEMP/env89/bin/activate"
+          python -m pip install build
+          python -m build --wheel
+          python -c "import pathlib, subprocess, sys; wheels=list(pathlib.Path('dist').glob('*.whl')); assert len(wheels)==1; subprocess.check_call([sys.executable,'-m','pip','install',str(wheels[0])])"
+          python -m pip check
+          python -m unittest discover -s universal_slicer/tests -q
+          cd "$RUNNER_TEMP"
+          slyto --help
+          python -I "$GITHUB_WORKSPACE/.github/installed-wheel-smoke.py"
+      - name: Build wheel, run regressions and verify installed MCP (windows)
+        if: inputs.platform == 'windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m venv "$env:RUNNER_TEMP\env89"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:Path = "$env:RUNNER_TEMP\env89\Scripts;$env:Path"
+          python -m pip install build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m build --wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -c "import pathlib, subprocess, sys; wheels=list(pathlib.Path('dist').glob('*.whl')); assert len(wheels)==1; subprocess.check_call([sys.executable,'-m','pip','install',str(wheels[0])])"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s universal_slicer/tests -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Location $env:RUNNER_TEMP
+          slyto --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I "$env:GITHUB_WORKSPACE\.github\installed-wheel-smoke.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
