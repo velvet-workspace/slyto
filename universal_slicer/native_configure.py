@@ -269,13 +269,15 @@ _BRIDGE_TARGET_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "inte
 # Orca 2.5.4 and 2.5.5 PrintConfig.cpp: exact native domains
 # for these three numeric options match 2.5.2. Keep the other keys gated
 # until they have independent native qualification on this version.
-_ORCA254_255_BRIDGE_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "internal_bridge_density"))
+_ORCA254_BRIDGE_KEYS = frozenset(("internal_bridge_flow", "bridge_density", "internal_bridge_density"))
 
 
 def _bridge_targets(key):
     targets = [("OrcaSlicer", "2.5.2"), ("Snapmaker Orca", "2.4.2")]
-    if key in _ORCA254_255_BRIDGE_KEYS:
-        targets.extend([("OrcaSlicer", "2.5.4"), ("OrcaSlicer", "2.5.5")])
+    if key in _ORCA254_BRIDGE_KEYS:
+        targets.append(("OrcaSlicer", "2.5.4"))
+    if key in _BRIDGE_TARGET_KEYS:
+        targets.append(("OrcaSlicer", "2.5.5"))
     return targets
 
 

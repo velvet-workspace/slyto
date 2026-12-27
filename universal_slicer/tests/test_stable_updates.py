@@ -14,6 +14,7 @@ class StableUpdates(unittest.TestCase):
         target = {"name": "OrcaSlicer", "version": "2.5.5", "family": "orca"}
         changes = {"internal_bridge_flow": 0.89, "bridge_density": 114,
                    "internal_bridge_density": 113, "seam_gap": 14,
+                   "thick_internal_bridges": False, "dont_filter_internal_bridges": "limited",
                    "wipe_speed": 66, "ensure_vertical_shell_thickness": "ensure_critical_only"}
         page = query_settings(target, {"keys": list(changes)})
         self.assertEqual(page["missing_keys"], [])
