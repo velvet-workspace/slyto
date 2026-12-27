@@ -1,5 +1,7 @@
 """Exercise stateful HTTP with the real MCP session manager and identical clients."""
+import gc
 import json
+import weakref
 from pathlib import Path
 import tempfile
 import unittest
@@ -34,7 +36,14 @@ class HTTPIsolation(unittest.TestCase):
         self.assertEqual(b.revision, 0)
         self.assertFalse(b.profiles)
         self.assertFalse(b.gui_sessions)
+        self.assertEqual(vars(self.root).keys(), vars(b).keys())
+        self.assertIsNot(a.receipt_issues, b.receipt_issues)
+        a.inventory["installations"].clear()
+        self.assertEqual(len(b.inventory["installations"]), 2)
         self.assertIs(a.lock, b.lock)
+        with a.lock:
+            self.assertTrue(b.lock.acquire(blocking=False))
+            b.lock.release()
         self.assertNotEqual(a.session_id, b.session_id)
         self.assertIs(a.receipts, b.receipts)
         a.refresh_receipts()
@@ -43,6 +52,15 @@ class HTTPIsolation(unittest.TestCase):
     def test_independent_selection_and_receipts(self):
         for legacy in (False, True):
             with self.subTest(legacy=legacy), patch("uvicorn.run") as run:
+                clients = []
+                create = self.root.new_session
+
+                def track():
+                    client = create()
+                    clients.append(weakref.ref(client))
+                    return client
+
+                self.root.new_session = track
                 serve_http(self.root, 13633, legacy)
                 with TestClient(run.call_args.args[0], base_url="http://127.0.0.1:13633") as http:
                     basic = {"Accept": "application/json, text/event-stream"}
@@ -91,3 +109,7 @@ class HTTPIsolation(unittest.TestCase):
                     self.assertEqual(select(b, "second"), ("second", second_id))
                     self.assertIsNone(select(connect(), "first")[0])
                     self.assertIsNone(self.root.selected)
+                    gc.collect()
+                    self.assertIsNone(clients[0]())
+                    self.assertIsNotNone(clients[1]())
+                del self.root.new_session

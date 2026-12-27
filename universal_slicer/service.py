@@ -300,7 +300,17 @@ class Service:
 
     def new_session(self):
         """Isolate the client's selections but retain the workspace, lock and evidence."""
-        session = copy.copy(self)
+        session = object.__new__(type(self))
+        # Share only workspace-level resources, read-only metadata and device adapters.
+        for name in ("workspace", "lock", "provider", "implementation", "upstream",
+                     "receipts", "receipts_dir"):
+            setattr(session, name, getattr(self, name))
+        if hasattr(self, "experimental"):
+            session.experimental = self.experimental
+        session.roots = list(self.roots)
+        session.evidence_roots = list(self.evidence_roots)
+        session.inventory = copy.deepcopy(self.inventory)
+        session.receipt_issues = dict(self.receipt_issues)
         session._reset_session()
         return session
 

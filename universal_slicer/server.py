@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import inspect
+import threading
 import weakref
 import json
 import sys
@@ -24,6 +25,11 @@ def build_server(service, legacy=False, *, isolate_sessions=False):
     root = service
     service = root if legacy else Facade(root)
     sessions = {}
+    session_lock = threading.RLock()
+
+    def discard(key):
+        with session_lock:
+            sessions.pop(key, None)
 
     def for_session(session):
         # Both SDK generations retain the initialize params on the connection.
@@ -33,11 +39,12 @@ def build_server(service, legacy=False, *, isolate_sessions=False):
         if owner is None:
             raise ValueError("Initialize an MCP session before calling tools")
         key = id(owner)
-        if key not in sessions:
-            client = root.new_session()
-            sessions[key] = client if legacy else Facade(client)
-            weakref.finalize(owner, sessions.pop, key, None)
-        return sessions[key]
+        with session_lock:
+            if key not in sessions:
+                client = root.new_session()
+                sessions[key] = client if legacy else Facade(client)
+                weakref.finalize(owner, discard, key)
+            return sessions[key]
     definitions = service.tools()
     by_name = {t["name"]: t for t in definitions}
 
