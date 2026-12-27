@@ -40,7 +40,7 @@ class NestedProcessTests(unittest.TestCase):
             nested=base/"A"
             nested.mkdir(parents=True)
             (base/"b.json").write_text(json.dumps({"type":"process","layer_height":"0.2"}))
-            (nested/"b.json").write_text(json.dumps({"type":"process","layer_height":"0.3","bridge_angle":"45","api_key":"private"}))
+            (nested/"b.json").write_text(json.dumps({"type":"process","layer_height":"0.3","bridge_angle":"45","api_key":"private","settings_id":"ignored"}))
             target={"name":"Flash Studio Desktop","version":"1.7.25","installation_root":tmp}
             result=read_installed(target)
             selector="Flashforge/process/A/b.json"

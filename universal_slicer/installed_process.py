@@ -2,7 +2,7 @@
 import configparser, hashlib, json, re
 from pathlib import Path
 from .source_settings import _EXCLUDED, CATALOG_PATH
-META={"type","from","setting_id","instantiation","inherits","compatible_printers","compatible_printers_condition","is_custom_defined","name","print_settings_id","version","description","filename_format","id","base_id","system_name","alias","aliases","renamed_from","compatible_prints","compatible_prints_condition","different_settings_to_system","printer_model","printer_variant","printer_technology"}
+META={"type","settings_id","from","setting_id","instantiation","inherits","compatible_printers","compatible_printers_condition","is_custom_defined","name","print_settings_id","version","description","filename_format","id","base_id","system_name","alias","aliases","renamed_from","compatible_prints","compatible_prints_condition","different_settings_to_system","printer_model","printer_variant","printer_technology"}
 QUALIFIED={
  "Anycubic Slicer Next":{"2.0.0.7"},"Bambu Studio":{"02.09.02.65"},
  "ElegooSlicer":{"1.5.3.5"},"Flash Studio Desktop":{"1.7.24","1.7.25"},
