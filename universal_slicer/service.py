@@ -247,7 +247,7 @@ UNIVERSAL = [
     {"name": "mesh_transform_copy", "description": "Use the selected original slicer to rotate and uniformly scale one STL/OBJ into a new STL copy, then reimport it with the same native engine. Verify dimensions and facet/triangle count; volume is verified when native --info provides it. Bambu reuses native 3MF/STL conversion and requires an explicit selected profile. Exact requested-dimension assertions are available for quarter-turn rotations; arbitrary-angle limitations are explicit. STL contains geometry only.", "inputSchema": schema({"source": STR, "output": STR, "slicer_id": TARGET, "profile": STR,
         "operations": schema({"scale": {"type": "number", "exclusiveMinimum": 0}, "rotate_deg": VECTOR3})}, ["source", "output", "operations"])},
     {"name": "project_open_copy", "description": "Import a model or project through the selected installed slicer, export a new working 3MF copy, reopen it in the same native slicer and verify dimensions/counts.", "inputSchema": schema({"source": STR, "slicer_id": TARGET, "profile": STR}, ["source"])},
-    {"name": "project_transform_copy", "description": "Flash 1.7.26 requires a saved 3MF with process and model metadata. For an STL use mesh_transform_copy and an STL output. Perform scale/rotation/layout using the actual selected stock slicer, save a new project copy and verify a native reopen. Operates on a saved project, not an existing GUI. Never overwrites files.", "inputSchema": schema({"source": STR, "output": STR, "slicer_id": TARGET, "profile": STR, "operations": OPS,
+    {"name": "project_transform_copy", "description": "Flash 1.7.26 accepts a saved project or one STL with an explicit AD5M 0.4 mm single-material profile. For STL import use scale or quarter-turn rotations only. The centered 3MF uses an orthographic preview. For STL output use mesh_transform_copy. Perform scale/rotation/layout using the actual selected stock slicer, save a new project copy and verify a native reopen. Operates on a saved project, not an existing GUI. Never overwrites files.", "inputSchema": schema({"source": STR, "output": STR, "slicer_id": TARGET, "profile": STR, "operations": OPS,
         "expected_dimensions_mm": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3}}, ["source", "output", "operations"])},
     {"name": "project_assemble_copy", "description": "Create a new native project from explicit STL/OBJ sources using the selected original slicer's assembly-list interface. Supports named plates, per-part placement, copies through repeated mesh sources, multipart groups, filament slots, object process settings and height ranges. Save a new 3MF, reopen it in the same slicer and verify every requested effect. Retain a bound recipe for later edits. Requires an explicit resolved machine/process/filament profile; does not edit arbitrary existing 3MF or GUI state.", "inputSchema": schema({"slicer_id": TARGET, "profile": STR, "output": STR,
         "plates": {"type": "array", "items": ASSEMBLY_PLATE, "minItems": 1}}, ["output", "plates"])},
@@ -463,10 +463,19 @@ class Service:
         if before is not None and not profile_override:
             native_target = {key: value for key, value in target.items()
                 if key not in {"native_settings", "native_filaments", "native_config", "profile_path", "selected_profile"}}
-        result = run_native(native_target, source, output, ops, self.workspace, geometry_reader=inspect_3mf)
+        if ((target.get("name"), target.get("version")) == ("Flash Studio Desktop", "1.7.26")
+                and Path(source).suffix.lower() == ".stl" and profile_override):
+            from .flash_project import project
+            result = project(native_target, source, output, ops, self.workspace, expected)
+            if expected is None:
+                expected = result["requested_effect_check"]["expected_dimensions_mm"]
+        else:
+            result = run_native(native_target, source, output, ops, self.workspace, geometry_reader=inspect_3mf)
         result["profile_source"] = "explicit_profile_override" if profile_override else "saved_project" if before is not None else "session_profile_or_native_defaults"
         result["limitations"] = ["Saved project only; active GUI selection, dirty state and undo history are not observed.",
                                   "Readback compares dimensions/counts, not complete paint/material equivalence."]
+        if result.get("method") == "flash_native_mesh_and_project_roundtrip":
+            result["limitations"].append("AD5M import centers one solid on the bed. Use a centered XY profile (-110 to 110 mm) for local slicing.")
         if target.get("family") == "prusa" and target.get("version") == "2.9.7":
             result["print_settings_persisted"] = False
             result["limitations"].append("PrusaSlicer 2.9.7 native --export-3mf omits print settings. This geometry copy needs an explicit process/profile for slicing; native project-settings persistence is not supported by that action.")

@@ -261,8 +261,10 @@ def run_native(target: dict[str, Any], input_path: str | Path, output_path: str 
             raise NativeCliError("Flash 1.7.26 requires a saved project for 3MF export. "
                                  "Use mesh_transform_copy with a new .stl path for a mesh.")
         with zipfile.ZipFile(source) as archive:
-            if not {"Metadata/model_settings.config", "Metadata/project_settings.config"} <= set(archive.namelist()):
-                raise NativeCliError("Flash 1.7.26 needs a saved 3MF project with plate and process metadata")
+            required = {"Metadata/model_settings.config", "Metadata/project_settings.config",
+                        "Metadata/plate_1.png", "Metadata/plate_no_light_1.png", "Metadata/top_1.png", "Metadata/pick_1.png"}
+            if not required <= set(archive.namelist()):
+                raise NativeCliError("Flash 1.7.26 needs a saved 3MF project with plate previews and process metadata")
     source_hash = _sha256(source)
     run_dir = root / "native-evidence" / uuid.uuid4().hex
     run_dir.mkdir(parents=True)
