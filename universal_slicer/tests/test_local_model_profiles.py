@@ -36,7 +36,8 @@ class LocalCopies(unittest.TestCase):
             root = Path(tmp)
             path = root / "machine.json"
             start = "G1 X{print_bed_max[0]*0.5-1} Y-1.2 F20000"
-            path.write_text(json.dumps(dict(machine_start_gcode=start)))
+            path.write_text(json.dumps(dict(machine_start_gcode=start, printer_model="Elegoo Centauri Carbon 2",
+                                            nozzle_diameter=["0.4"], printable_area=["0x0","256x0","256x256","0x256"])))
             profile = SimpleNamespace(native_config=str(path), native_settings=(str(path),),
                                       machine_name="Elegoo Centauri Carbon 2", bed_size_mm=(256, 256))
             target = dict(name="ElegooSlicer", version="1.5.3.5")

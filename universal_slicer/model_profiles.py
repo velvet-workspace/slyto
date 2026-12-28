@@ -43,6 +43,9 @@ def prepare(target, profile, folder, mode):
         raise ValueError("Expected one selected machine configuration")
     m = json.loads(src.read_text(encoding="utf-8-sig"))
     if mode == "orca_u1_04" and identity == ("OrcaSlicer", "2.5.5", "Snapmaker U1 (0.4 nozzle)", (270, 270)):
+        if (m.get("printer_model") != "Snapmaker U1" or m.get("printer_variant") != "0.4"
+                or m.get("nozzle_diameter") != ["0.4"] * 4):
+            raise ValueError("Orca U1 templates require the four 0.4 mm tools")
         cache = Path(target["path"]).parent / "resources/profiles/Snapmaker.opc"
         if cache.stat().st_size != 494576 or sha(raw := cache.read_bytes()) != CACHE:
             raise ValueError("Unrecognized installed Orca U1 cache")
@@ -53,6 +56,9 @@ def prepare(target, profile, folder, mode):
         changed = list(U1)
     elif mode == "ecc2_prime_in_bounds" and identity == (
             "ElegooSlicer", "1.5.3.5", "Elegoo Centauri Carbon 2", (256, 256)):
+        if (m.get("printer_model") != "Elegoo Centauri Carbon 2" or m.get("nozzle_diameter") != ["0.4"]
+                or m.get("printable_area") != ["0x0", "256x0", "256x256", "0x256"]):
+            raise ValueError("Unexpected ECC2 machine geometry")
         start = m.get("machine_start_gcode", "")
         old = "G1 X{print_bed_max[0]*0.5-1} Y-1.2 F20000"
         if sha(start.encode()) != ECC or start.count(old) != 1:
@@ -81,4 +87,11 @@ def overhang_args(target, wrapper):
     value = meta["snap243_overhang"]
     if not isinstance(value, str) or not re.fullmatch(r"[0-9]{1,6}(?:[.][0-9]{1,9})?%?", value):
         raise ValueError("Expected a single nonnegative native speed or percentage")
-    return ["--overhang-totally-speed", value]
+    # Normalize only redundant zeros. The engine serializes 25.500 as 25.5.
+    number = value.removesuffix("%")
+    if "." in number:
+        number = number.rstrip("0").rstrip(".")
+    number = number.lstrip("0") or "0"
+    if number.startswith("."):
+        number = "0" + number
+    return ["--overhang-totally-speed", number + ("%" if value.endswith("%") else "")]

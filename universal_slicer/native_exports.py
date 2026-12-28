@@ -807,6 +807,9 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             if source.suffix.lower() != ".stl":
                 raise native.NativeCliError("Local machine compatibility requires an explicit STL")
             profile, result["local_profile"] = model_profiles.prepare(target, profile, run_dir, local_profile_mode)
+        if local_profile_mode == "ecc2_prime_in_bounds":
+            from .stl_compat import stage
+            slicer_input, result["stl_staging"] = stage(source, run_dir)
         # Reuse the real existing builder while binding the exact selected binary.
         argv = helper.build_backend_command(backend=profile.backend, executable=str(target["path"]),
                                              slicer_input=slicer_input, output=staged, profile=profile)
@@ -856,6 +859,8 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             result["error"] = "Native slicer produced no unambiguous plain G-code output"
             result["native_artifacts"] = [str(p) for p in slice_dir.iterdir() if p.is_file()]
             return result
+        if result.get("stl_staging") and native._sha256(slicer_input) != result["stl_staging"]["sha256"]:
+            raise native.NativeCliError("Staged STL changed during slicing")
         if "local_profile" in result:
             staged_machine = result["local_profile"]
             if native._sha256(Path(staged_machine["path"])) != staged_machine["sha256"]:

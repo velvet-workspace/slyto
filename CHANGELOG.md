@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a59 - Flash STL import and native compatibility
+
+- Import one STL into a saved Flash Studio Desktop 1.7.26 project using project_transform_copy and an explicit Adventurer 5M 0.4 mm single-filament profile. Flash performs the transform, settings export, project export and reopen. Slyto stages a centered plate with mesh-derived previews. Scale and quarter turns are supported up to 200,000 facets within the preview budget. Select a centered XY profile for local slicing. Bare CLI export and assembly-list import remain guarded.
+- Re-encode attribute-free zero-header binary STL in an isolated directory for Flash project import and the ECC2 local profile mode. Check every float exactly. Require the matching ECC2 geometry and the four 0.4 mm U1 nozzles.
+- Normalize redundant zeros on explicit Snapmaker Orca 2.4.3 overhang speeds for G-code readback. Keep the Slyto profile wrapper with the process file.
+
 ## 0.3.0a58 - Saved projects and local model compatibility
 
 - OrcaSlicer 2.5.5 X-Plus 5 accepts model-dependent progress and layer counts only within the known startup block. All seven original line-specific motion diagnostics remain in raw validation.
