@@ -241,9 +241,17 @@ def configure_process_profile_copy(target, profile_path, source, changes, worksp
                            "before": before.get(key), "readback": after.get(key), "verified": verified}
         unexpected = {k: {"before": before[k], "after": after.get(k)} for k in keys if k not in changes
                       and not setting_types.native_values_equal(before[k], after.get(k))}
+        # A process edit can change printer or filament settings outside the
+        # selected preset (e.g. spiral mode disables layer-change retraction).
+        # Report only key names for those additional fields.
+        extra = sorted(k for k in (before.keys() | after.keys()) - set(keys) - set(changes)
+                       if k not in before or k not in after
+                       or not setting_types.native_values_equal(before[k], after[k]))
         result.update(value_verification=checks, unrequested_effective_changes=unexpected,
+                      unrequested_export_changes=extra,
                       effective_values={k: after.get(k) for k in keys})
-        result["requested_effects_verified"] = all(check["verified"] for check in checks.values()) and not unexpected
+        result["requested_effects_verified"] = (all(check["verified"] for check in checks.values())
+                                                and not unexpected and not extra)
         if not result["requested_effects_verified"]:
             raise native.NativeCliError("Native readback did not preserve exactly the requested process changes")
         result["status"] = "verified"

@@ -170,6 +170,20 @@ class ProfileEditContracts(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertFalse((self.root / "native-profile-edits").exists())
 
+    def test_unrequested_changes_outside_process_are_not_verified(self):
+        key = "filament_retract_when_changing_layer"
+        for old, new in [({key: ["nil"]}, {key: ["0"]}), ({}, {key: None}),
+                         ({key: None}, {}), ({key: ["0", "0"]}, {key: ["0"]})]:
+            with self.subTest(old=old, new=new), patch.object(module, "_native_values", side_effect=[
+                    ({"status": "verified"}, {"layer_height": "0.2", **old}),
+                    ({"status": "verified"}, {"layer_height": "0.16", **new})]):
+                result = self.configure({"layer_height": 0.16})
+                self.assertEqual(result["status"], "failed")
+                self.assertTrue(result["value_verification"]["layer_height"]["verified"])
+                self.assertEqual(result["unrequested_export_changes"], [key])
+                self.assertFalse(result["requested_effects_verified"])
+                self.assertTrue(result["source_profiles_unchanged"])
+
     def test_snapmaker_scalar_preset_with_one_exported_flow_variant(self):
         key = "accel_to_decel_factor"
         self.process_data[key] = "50%"
