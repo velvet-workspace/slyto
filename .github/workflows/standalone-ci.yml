@@ -15,7 +15,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     # Preserve the required check name; use a supported explicit ARM64 image.
-    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-15' || matrix.os }}
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-26' || matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
