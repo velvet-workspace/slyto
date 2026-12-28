@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0a60 - Repair one defect in native_inspect
+
+- `universal_slicer/native_inspect.py`: one defect that the automatic audit of the installed file found, with a test.
+
 ## 0.3.0a59 - Flash STL import and native compatibility
 
 - Import one STL into a saved Flash Studio Desktop 1.7.26 project using project_transform_copy and an explicit Adventurer 5M 0.4 mm single-filament profile. Flash performs the transform, settings export, project export and reopen. Slyto stages a centered plate with mesh-derived previews. Scale and quarter turns are supported up to 200,000 facets within the preview budget. Select a centered XY profile for local slicing. Bare CLI export and assembly-list import remain guarded.
