@@ -68,6 +68,18 @@ class StatisticsPublicationContract(unittest.TestCase):
                 self.assertFalse(sidecar.exists(),"failed export left destination statistics")
                 self.assertNotIn("artifact",result)
 
+    def test_report_supported_routes_without_unknown_version_inference(self):
+        for name, version, supported, plate in (
+            ("OrcaSlicer", "2.5.2", True, False), ("OrcaSlicer", "2.5.5", True, False),
+            ("Bambu Studio", "02.09.02.65", True, True), ("Snapmaker Orca", "2.4.2", True, False),
+            ("OrcaSlicer", "2.5.6", False, False), ("Other", "2.5.5", False, False),
+        ):
+            with self.subTest(name=name, version=version):
+                info = m.statistics_capability(dict(name=name, version=version))
+                self.assertEqual(info["supported"], supported)
+                self.assertEqual(info["requires_plate_index"], plate)
+                self.assertEqual(bool(info["format"]), supported)
+
     def test_native_255_publication(self):
         for mode in ("valid", "corrupt", "missing", "wrong_generator", "source_changed", "profile_changed"):
             with self.subTest(mode=mode):

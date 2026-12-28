@@ -19,7 +19,7 @@ from . import __version__
 from .discovery import discover, instances
 from .geometry import inspect_3mf, instances_have_identity_linear
 from .native_cli import run_native
-from .native_exports import export_stl, export_settings, slice_local
+from .native_exports import export_stl, export_settings, slice_local, statistics_capability
 from .native_inspect import inspect_project_native
 from .native_face import place_on_face_copy
 from .native_preview import render_preview, CAMERA_VIEWS
@@ -563,6 +563,8 @@ class Service:
                    "evidence": [r["evidence_path"] for r in matching],
                    "limitations": matching[-1].get("limitations", []) if matching else ["No retained exact-target execution receipt; service-wide discovery/selection is reported separately."]}
             row.update(diagnostic)
+            if name == "slice_local" and target:
+                row["statistics"] = statistics_capability(target)
             if failed:
                 row["limitations"] = row["limitations"] + ["Retained native failures qualify the successful results; see failed_attempts."]
             if include_schemas:
