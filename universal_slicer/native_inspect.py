@@ -167,7 +167,11 @@ def inspect_project_native(target: dict, input_path: str | Path, workspace: str 
                 if result.get("error") == bounds_reason:
                     result.update(status="failed", error=f"{bounds_reason}; {error}")
                     return result
-                raise
+                # Keep the verified mesh result, downgrade it to partial, and record the paint exception text.
+                result["error"] = f"{result['error']}; {error}" if result.get("error") else str(error)
+                if result["status"] == "verified":
+                    result["status"] = "partial"
+                return result
             if result["paint"]["status"] == "verified":
                 result["paint_summary"] = _paint_summary(result["paint"]["data"])
             else:
