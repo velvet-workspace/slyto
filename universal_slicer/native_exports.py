@@ -700,6 +700,7 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
                 workspace: str | Path, *, profile_path: str | Path, gcode_tool_path: str | Path,
                 timeout: float = 300, plan_only: bool = False,
                 include_statistics: bool = False,
+                local_profile_mode: str | None = None,
                 allow_newer_file: bool = False,
                 plate_index: int | None = None) -> dict[str, Any]:
     """Delegate local slicing/validation to the existing G-code helper and profile.
@@ -801,9 +802,21 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             profile, compatibility = xplus5.prepare(profile, run_dir)
             if compatibility:
                 result["xplus5_compatibility"] = compatibility
+        from . import model_profiles
+        if local_profile_mode is not None:
+            if source.suffix.lower() != ".stl":
+                raise native.NativeCliError("Local machine compatibility requires an explicit STL")
+            profile, result["local_profile"] = model_profiles.prepare(target, profile, run_dir, local_profile_mode)
         # Reuse the real existing builder while binding the exact selected binary.
         argv = helper.build_backend_command(backend=profile.backend, executable=str(target["path"]),
                                              slicer_input=slicer_input, output=staged, profile=profile)
+        override = []
+        if identity == ("snapmaker orca", "2.4.3"):
+            wrapper = json.loads(profile_file.read_text(encoding="utf-8-sig"))
+            override = model_profiles.overhang_args(target, wrapper)
+        if override:
+            argv[1:1] = override
+            result["native_cli_override"] = override
         if plate_index is not None:
             if argv.count("--slice") != 1 or argv[argv.index("--slice") + 1] != "0":
                 raise native.NativeCliError("Existing native builder did not produce expected --slice 0 contract")
@@ -843,6 +856,17 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             result["error"] = "Native slicer produced no unambiguous plain G-code output"
             result["native_artifacts"] = [str(p) for p in slice_dir.iterdir() if p.is_file()]
             return result
+        if "local_profile" in result:
+            staged_machine = result["local_profile"]
+            if native._sha256(Path(staged_machine["path"])) != staged_machine["sha256"]:
+                raise native.NativeCliError("Local machine copy changed during slicing")
+        if override:
+            with candidate.open("rb") as handle:
+                handle.seek(max(0, candidate.stat().st_size - 1024 * 1024))
+                lines = handle.read().splitlines()
+            expected = ("; overhang_totally_speed = " + override[1]).encode("ascii")
+            if [line for line in lines if line.startswith(b"; overhang_totally_speed = ")] != [expected]:
+                raise native.NativeCliError("Snapmaker G-code did not confirm the explicit overhang speed")
         result["validation"] = helper.validate_gcode_file(candidate, profile)
         _recognize_startup_clearance(result, profile_file, candidate)
         if "xplus5_compatibility" in result:

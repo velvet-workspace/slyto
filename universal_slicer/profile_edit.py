@@ -224,6 +224,15 @@ def configure_process_profile_copy(target, profile_path, source, changes, worksp
         if not isinstance(metadata, dict):
             raise native.NativeCliError("Canonical wrapper provenance must be an object")
         metadata["native_process_edit"] = provenance
+        if (target.get("name"), target.get("version")) == ("Snapmaker Orca", "2.4.3") and "overhang_totally_speed" in native_values:
+            speed = native_values["overhang_totally_speed"]
+            if not isinstance(speed, list) or len(speed) != 1 or not isinstance(before["overhang_totally_speed"], list) or len(before["overhang_totally_speed"]) != 1:
+                raise native.NativeCliError("Expected one exported and requested overhang speed")
+            metadata["snap243_overhang"] = str(speed[0])
+        if "snap243_overhang" in metadata:
+            from .model_profiles import overhang_args
+            result["native_cli_override"] = overhang_args(target, wrapper)
+            result["requires_slyto_wrapper"] = True
         wrapper_path = directory / "profile.json"
         _write_json(wrapper_path, wrapper)
         fields = load_selected_profile(wrapper_path, target)

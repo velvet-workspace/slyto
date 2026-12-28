@@ -43,6 +43,29 @@ def prepare(profile, directory):
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
+# Digest of the same verified start, omitting only progress reports and
+# replacing the numeric layer count. Keep original one-based line positions.
+MOTION = "1ed83545dc075b7ace2668171f2cf2ccc044ef3a4d37f5bce99f372af5a40416"
+
+
+def startup_offsets(block):
+    if digest("\n".join(block)) == START:
+        return (52, 78, 96, 98, 100, 101, 115)
+    lines, positions = [], []
+    for n, line in enumerate(block, 1):
+        if re.fullmatch(r"M73 P(?:[0-9]{1,2}|100) R[0-9]{1,8}", line):
+            continue
+        if re.fullmatch(r"SET_PRINT_STATS_INFO TOTAL_LAYER=[1-9][0-9]{0,7}", line):
+            line = "SET_PRINT_STATS_INFO TOTAL_LAYER=#"
+        elif line.startswith("SET_PRINT_STATS_INFO TOTAL_LAYER="):
+            return None
+        lines.append(line)
+        positions.append(n)
+    if digest("\n".join(lines)) != MOTION or len(lines) < 107:
+        return None
+    return tuple(positions[i-1] for i in (51, 73, 90, 92, 94, 95, 107))
+
+
 def recognize(result, candidate):
     """Recognize only these seven service moves in an exact local startup.
     Preserve raw errors and never extend allowed motion for model layers.
@@ -61,18 +84,20 @@ def recognize(result, candidate):
     if begin not in lines or finish not in lines or ";LAYER_CHANGE" not in lines:
         return
     a, b = lines.index(begin), lines.index(finish)
-    if b >= lines.index(";LAYER_CHANGE") or digest("\n".join(lines[a:b+1])) != START:
+    block = lines[a:b+1]
+    offsets = startup_offsets(block)
+    if not offsets or b >= lines.index(";LAYER_CHANGE"):
         return
     if any(not re.fullmatch(r";.*|M73 P0 R[0-9]+|M106 (?:P2 )?S0|", line) for line in lines[:a]):
         return
     expected = [(52,"Y","327"), (78,"Y","338"), (96,"Y","-2"), (98,"X","-2"),
                 (100,"X","-1"), (101,"X","-2"), (115,"Y","-1")]
     matches = [f"Line {a+offset}: {axis}={value}.0 is outside {axis} motion range 0.0..320.0 mm."
-               for offset, axis, value in expected]
+               for offset, (_, axis, value) in zip(offsets, expected)]
     if matches != errors:
         return
     result["startup_recognition"].update(status="recognized", template_sha256=CURRENT,
-        startup_sha256=START, scope="exact_vendor_startup_local_file_only",
+        startup_sha256=digest("\n".join(block)), scope="exact_vendor_startup_local_file_only",
         physical_print_authorized=False)
     result["validation"] = {**raw, "ok": True, "errors": [],
                             "recognized_startup_moves": errors, "physical_print_authorized": False}

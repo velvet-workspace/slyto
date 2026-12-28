@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0a58 - Saved projects and local model compatibility
+
+- OrcaSlicer 2.5.5 X-Plus 5 accepts model-dependent progress and layer counts only within the known startup block. All seven original line-specific motion diagnostics remain in raw validation.
+- For local STL verification, opt into "orca_u1_04" or "ecc2_prime_in_bounds" via slice_local.local_profile_mode. U1 0.4 uses the installed Orca cache for start, end and tool-change templates. The ECC2 fixture moves its prime line to Y +1.2 mm. These copies are for offline evaluation only. Keep the original profiles for hardware review.
+- Snapmaker Orca 2.4.3 ignores overhang_totally_speed in JSON. Retain the Slyto wrapper to replay its explicit single-value edit through the native CLI. Check settings export and the G-code settings footer.
+- Flash Studio Desktop 1.7.26 uses project_transform_copy for saved 3MF projects with model and process metadata. Use mesh_transform_copy for STL output. Direct mesh-to-project and assembly exports are blocked because they can crash the vendor DLL.
+
 ## 0.3.0a57 - Snapmaker Orca process profile copies
 
 - Check the full native export for unrelated changes, including retraction overrides outside the editable process profile. Report additional key names without publishing their values.
