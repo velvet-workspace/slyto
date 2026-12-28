@@ -162,6 +162,11 @@ def inspect_project_native(target: dict, input_path: str | Path, workspace: str 
             try:
                 result["paint"] = native.inspect_native(file_target, source, run_dir, timeout=timeout, inspect_paint=True)
             except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
+                # The mesh passed independently. A runtime failure of the optional
+                # paint call cannot certify paint or invalidate that mesh evidence.
+                if result["status"] == "verified" and type(error) is RuntimeError:
+                    result.update(status="partial", error=str(error))
+                    return result
                 # Keep a recorded bounds mismatch and append the paint exception text.
                 bounds_reason = "Native imported bounds differ from the saved project; native coordinates were not relabelled"
                 if result.get("error") == bounds_reason:

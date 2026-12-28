@@ -36,7 +36,7 @@ class PaintExceptionTests(unittest.TestCase):
         self.source = self.root / "project.3mf"
         self.source.write_bytes(b"3mf")
 
-    def run_inspection(self, mesh, paint=None, include_paint=True, paint_error=None):
+    def run_inspection(self, mesh, paint=None, include_paint=True, paint_error=None, final_sha=SHA):
         calls = []
 
         def reader(target, source, run_dir, timeout=60, inspect_paint=False):
@@ -49,7 +49,7 @@ class PaintExceptionTests(unittest.TestCase):
 
         with mock.patch.object(module, "inspect_3mf", return_value=dict(SAVED)), \
                 mock.patch.object(module.native, "inspect_native", side_effect=reader), \
-                mock.patch.object(module.native, "_sha256", return_value=SHA), \
+                mock.patch.object(module.native, "_sha256", return_value=final_sha), \
                 mock.patch.object(module.native, "_geometry_comparison", return_value={"status": "passed"}):
             result = module.inspect_project_native(TARGET, self.source, self.root, include_paint=include_paint)
         return result, calls
@@ -84,14 +84,45 @@ class PaintExceptionTests(unittest.TestCase):
         self.assertEqual({k: v for k, v in with_paint.items() if k not in ignored},
                          {k: v for k, v in mesh_only.items() if k not in ignored})
 
-    def test_paint_timeout_without_bounds_mismatch_keeps_exception_text_only(self):
-        result, _ = self.run_inspection(
+    def test_paint_timeout_preserves_a_verified_mesh_and_partial_receipt(self):
+        result, calls = self.run_inspection(
             MATCHED_MESH, paint_error=RuntimeError(PAINT_TIMEOUT))
 
+        self.assertEqual(calls, [False, True])
+        self.assertEqual(result["mesh"], MATCHED_MESH)
+        self.assertEqual(result["saved_geometry"], SAVED)
         self.assertEqual(result["comparison"]["status"], "passed")
-        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["status"], "partial")
         self.assertEqual(result["error"], PAINT_TIMEOUT)
         self.assertNotIn(BOUNDS_REASON, result["error"])
+        self.assertNotIn("paint_summary", result)
+        self.assertTrue(result["input_unchanged"])
+        self.assertEqual(json.loads(Path(result["receipt_path"]).read_text(encoding="utf-8")), result)
+
+    def test_paint_timeout_cannot_promote_unverified_mesh(self):
+        result, _ = self.run_inspection(
+            {"status": "unverified"}, paint_error=RuntimeError(PAINT_TIMEOUT))
+        self.assertEqual(result["status"], "failed")
+
+    def test_programming_errors_cannot_be_classified_as_partial(self):
+        for error in (NotImplementedError("unsupported"), RecursionError("recursion")):
+            with self.subTest(error=error):
+                result, _ = self.run_inspection(MATCHED_MESH, paint_error=error)
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["error"], str(error))
+
+    def test_changed_input_invalidates_partial_mesh_evidence(self):
+        result, _ = self.run_inspection(
+            MATCHED_MESH, paint_error=RuntimeError(PAINT_TIMEOUT), final_sha="b" * 64)
+        self.assertFalse(result["input_unchanged"])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error"], "Input changed during native inspection")
+        self.assertEqual(json.loads(Path(result["receipt_path"]).read_text(encoding="utf-8")), result)
+
+    def test_paint_validation_error_still_fails(self):
+        result, _ = self.run_inspection(MATCHED_MESH, paint_error=ValueError("invalid paint"))
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error"], "invalid paint")
 
     def test_unverified_paint_json_still_appends_paint_reason(self):
         result, _ = self.run_inspection(MISMATCHED_MESH, UNVERIFIED_PAINT)
