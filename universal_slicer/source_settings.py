@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -348,6 +349,37 @@ def build(source_dir):
                          "git_blob": blob, "sha256": hashlib.sha256(data).hexdigest(),
                          **extract(data.decode("utf-8-sig"))}
     return {"schema": 1, "targets": targets}
+
+
+@lru_cache(maxsize=1)
+def _shared_settings():
+    """Read the bundled release facts once. Never consult user presets for bounds."""
+    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    if catalog.get("schema") != 1:
+        raise ValueError("Unsupported source settings catalog schema")
+    entries = []
+    for name in ("orca255", "bambu", "snapmaker243", "elegoo1535"):
+        entry = catalog["targets"][name]
+        if (entry["name"], entry["version"]) != SOURCES[name][:2]:
+            raise ValueError(f"Catalog target mismatch: {name}")
+        entries.append(entry["settings"])
+    return tuple(entries)
+
+
+def shared_bound(key, field):
+    """Resolve only unambiguous numeric limits shared by the four pinned catalogs."""
+    if field not in ("minimum", "maximum"):
+        raise ValueError("Expected a numeric limit")
+    values = []
+    for settings in _shared_settings():
+        rows = settings.get(key, ())
+        value = rows[0].get(field) if len(rows) == 1 else None
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError(f"Missing or ambiguous {field} for {key}")
+        if values and value != values[0]:
+            raise ValueError(f"Conflicting {field} for {key}")
+        values.append(value)
+    return values[0]
 
 
 def query_settings(target, query, *, change_properties=None, catalog_path=None):

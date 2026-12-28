@@ -2,6 +2,28 @@
 
 Saved-project editing, native slicing, G-code and native print estimates are supported as documented by the runtime registry. Live GUI support is version-specific. A physical print is not part of the default deployment. Optional SliceCraft integration uses `--slicecraft-cli PATH` and is not bundled. Existing integrations can use `--legacy-tools` temporarily.
 
+## Native statistics and local recovery
+
+Call `read` with operation `slicer_capabilities`, an explicit `slicer_id`, `detail: "full"`
+and `tool_names: ["slice_local"]`. The corresponding additional capability reports
+`statistics.supported`, `format` and `requires_plate_index` for the selected installation.
+This describes the available adapter. Check the result of each individual export.
+
+For OrcaSlicer 2.5.2 and 2.5.5, set `include_statistics` to true in `slice_local`.
+Use `plan_only` first, then set it to false to export. The validated G-code and
+the original `.statistics.json` are published together. Plate selection is a
+separate capability. Estimates are not measurements of a physical print.
+
+If the HTTP connection is refused **before submission**, use the existing local
+entry point on the slicer host with the same workspace and explicit request:
+
+    slyto --workspace PATH --call slice --input-file request.json
+
+The JSON file contains the same operation and arguments as the MCP call.
+This runs the local native adapter without an HTTP service. For a timeout or a
+lost response, reconcile the original receipt and output files before retrying.
+Never send a print job as a fallback.
+
 ## Concurrent HTTP clients
 
 Each initialized HTTP session selects its own slicer, profiles, working project and GUI bindings. A reconnect starts without a selected installation. Tools still use the same local workspace, receipt history and serialized execution lock. A session is not a filesystem access boundary.

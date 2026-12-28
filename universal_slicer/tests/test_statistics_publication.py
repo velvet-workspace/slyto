@@ -8,7 +8,7 @@ from test_native_statistics_contracts import fixture, m
 
 
 class StatisticsPublicationContract(unittest.TestCase):
-    def run_case(self, mode, valid_gcode=True):
+    def run_case(self, mode, valid_gcode=True, version="2.5.2"):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             source = root / "source.stl"
@@ -25,7 +25,7 @@ class StatisticsPublicationContract(unittest.TestCase):
             run.mkdir()
             datadir = run / "data"
             datadir.mkdir()
-            target = {"name":"OrcaSlicer", "version":"2.5.2", "family":"orca", "path":str(exe)}
+            target = {"name":"OrcaSlicer", "version":version, "family":"orca", "path":str(exe)}
             profile = SimpleNamespace(backend="orcaslicer", machine_name="fixture",
                 native_config=str(config), native_settings=[], native_filaments=[str(config)])
             helper = Mock()
@@ -37,6 +37,8 @@ class StatisticsPublicationContract(unittest.TestCase):
                 staged = run / "slice" / "output.gcode"
                 staged.write_bytes(b"G1 X1 Y1\n")
                 data = fixture()
+                if version == "2.5.5" and mode != "wrong_generator":
+                    data["generator"] = "OrcaSlicer 2.5.5"
                 if mode == "corrupt":
                     data["summary"]["weight"] += 1
                 if mode != "missing":
@@ -59,12 +61,34 @@ class StatisticsPublicationContract(unittest.TestCase):
                 self.assertEqual(result["status"],"verified")
                 self.assertEqual(result["statistics"]["status"],"verified")
                 self.assertEqual(out.read_bytes(),b"G1 X1 Y1\n")
-                self.assertEqual(json.loads(sidecar.read_text()),fixture())
+                self.assertEqual(sidecar.read_bytes(), (run/"slice"/"output.statistics.json").read_bytes())
             else:
                 self.assertEqual(result["status"],"failed")
                 self.assertFalse(out.exists(),"failed export left destination G-code")
                 self.assertFalse(sidecar.exists(),"failed export left destination statistics")
                 self.assertNotIn("artifact",result)
+
+    def test_report_supported_routes_without_unknown_version_inference(self):
+        for name, version, supported, plate in (
+            ("OrcaSlicer", "2.5.2", True, False), ("OrcaSlicer", "2.5.5", True, False),
+            ("Bambu Studio", "02.09.02.65", True, True), ("Snapmaker Orca", "2.4.2", True, False),
+            ("OrcaSlicer", "2.5.6", False, False), ("Other", "2.5.5", False, False),
+        ):
+            with self.subTest(name=name, version=version):
+                info = m.statistics_capability(dict(name=name, version=version))
+                self.assertEqual(info["supported"], supported)
+                self.assertEqual(info["requires_plate_index"], plate)
+                self.assertEqual(bool(info["format"]), supported)
+
+    def test_native_255_publication(self):
+        for mode in ("valid", "corrupt", "missing", "wrong_generator", "source_changed", "profile_changed"):
+            with self.subTest(mode=mode):
+                self.run_case(mode, version="2.5.5")
+        self.run_case("valid", False, version="2.5.5")
+
+    def test_unverified_version(self):
+        with self.assertRaisesRegex(ValueError, "Native statistics unavailable"):
+            self.run_case("valid", version="2.5.6")
 
     def test_corrupt_sidecar(self):
         self.run_case("corrupt")

@@ -696,6 +696,17 @@ def _selected_orca_plate(slice_dir: Path, source: Path, plate_index: int) -> tup
                        "saved_instance_labels": expected, "native_instance_labels": expected}
 
 
+def statistics_capability(target):
+    """Share the exact runtime eligibility decision with capability discovery."""
+    identity = (str(target.get("name", "")).casefold(), str(target.get("version", "")))
+    if identity in {("orcaslicer", "2.5.2"), ("orcaslicer", "2.5.5")}:
+        return {"supported": True, "format": "orca_gcode_statistics_v1", "requires_plate_index": False}
+    if identity in {("bambu studio", "02.09.02.65"), ("snapmaker orca", "2.4.2")}:
+        return {"supported": True, "format": "vf-native-material-statistics.v1",
+                "requires_plate_index": identity[0] == "bambu studio"}
+    return {"supported": False, "format": None, "requires_plate_index": False}
+
+
 def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str | Path,
                 workspace: str | Path, *, profile_path: str | Path, gcode_tool_path: str | Path,
                 timeout: float = 300, plan_only: bool = False,
@@ -725,11 +736,13 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
         raise native.NativeCliError("plan_only must be boolean")
     if not isinstance(include_statistics, bool):
         raise native.NativeCliError("include_statistics must be boolean")
-    orca_statistics = identity == ("orcaslicer", "2.5.2")
-    material_statistics = identity in {("bambu studio", "02.09.02.65"), ("snapmaker orca", "2.4.2")}
-    if include_statistics and not (orca_statistics or material_statistics):
+    # Statistics support and labelled plate selection are independent.
+    capability = statistics_capability(target)
+    orca_statistics = capability["format"] == "orca_gcode_statistics_v1"
+    material_statistics = capability["format"] == "vf-native-material-statistics.v1"
+    if include_statistics and not capability["supported"]:
         raise native.NativeCliError("Native statistics unavailable for this exact version")
-    if include_statistics and identity[0] == "bambu studio" and plate_index is None:
+    if include_statistics and capability["requires_plate_index"] and plate_index is None:
         raise native.NativeCliError("Bambu material statistics require explicit plate_index")
     source, destination, run_dir, datadir, result = _prepare(target, input_path, output_path, workspace, ".gcode")
     result.update(method="existing_gcode_tool_native_slice", verification_scope="native_gcode_generation_and_existing_validator",
@@ -743,7 +756,7 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
         if include_statistics:
             if statistics_destination.exists():
                 raise native.NativeCliError("Statistics output already exists; choose a new output path")
-            result["statistics"] = {"status": "requested", "format": "orca_gcode_statistics_v1" if orca_statistics else "vf-native-material-statistics.v1"}
+            result["statistics"] = {"status": "requested", "format": capability["format"]}
         helper_path = Path(gcode_tool_path).expanduser().resolve()
         helper = _load_gcode_tool(helper_path)
         profile_file = Path(profile_path).expanduser().resolve()
@@ -898,6 +911,8 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             # Validate the native sidecar before publishing either output.
             statistics_source = candidate.with_suffix(".statistics.json")
             statistics = _read_native_statistics(statistics_source)
+            if identity == ("orcaslicer", "2.5.5") and statistics["generator"] != "OrcaSlicer 2.5.5":
+                raise native.NativeCliError("Native statistics generator differs from selected OrcaSlicer")
         if include_statistics:
             # Do not expose validated outputs if their recorded inputs have
             # already changed during native execution or statistics parsing.
