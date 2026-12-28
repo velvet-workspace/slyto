@@ -164,7 +164,7 @@ def inspect_project_native(target: dict, input_path: str | Path, workspace: str 
             except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
                 # The mesh passed independently. A runtime failure of the optional
                 # paint call cannot certify paint or invalidate that mesh evidence.
-                if result["status"] == "verified" and isinstance(error, RuntimeError):
+                if result["status"] == "verified" and type(error) is RuntimeError:
                     result.update(status="partial", error=str(error))
                     return result
                 # Keep a recorded bounds mismatch and append the paint exception text.

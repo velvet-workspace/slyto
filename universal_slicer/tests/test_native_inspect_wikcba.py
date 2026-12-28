@@ -36,7 +36,7 @@ class PaintExceptionTests(unittest.TestCase):
         self.source = self.root / "project.3mf"
         self.source.write_bytes(b"3mf")
 
-    def run_inspection(self, mesh, paint=None, include_paint=True, paint_error=None):
+    def run_inspection(self, mesh, paint=None, include_paint=True, paint_error=None, final_sha=SHA):
         calls = []
 
         def reader(target, source, run_dir, timeout=60, inspect_paint=False):
@@ -49,7 +49,7 @@ class PaintExceptionTests(unittest.TestCase):
 
         with mock.patch.object(module, "inspect_3mf", return_value=dict(SAVED)), \
                 mock.patch.object(module.native, "inspect_native", side_effect=reader), \
-                mock.patch.object(module.native, "_sha256", return_value=SHA), \
+                mock.patch.object(module.native, "_sha256", return_value=final_sha), \
                 mock.patch.object(module.native, "_geometry_comparison", return_value={"status": "passed"}):
             result = module.inspect_project_native(TARGET, self.source, self.root, include_paint=include_paint)
         return result, calls
@@ -103,6 +103,21 @@ class PaintExceptionTests(unittest.TestCase):
         result, _ = self.run_inspection(
             {"status": "unverified"}, paint_error=RuntimeError(PAINT_TIMEOUT))
         self.assertEqual(result["status"], "failed")
+
+    def test_programming_errors_cannot_be_classified_as_partial(self):
+        for error in (NotImplementedError("unsupported"), RecursionError("recursion")):
+            with self.subTest(error=error):
+                result, _ = self.run_inspection(MATCHED_MESH, paint_error=error)
+                self.assertEqual(result["status"], "failed")
+                self.assertEqual(result["error"], str(error))
+
+    def test_changed_input_invalidates_partial_mesh_evidence(self):
+        result, _ = self.run_inspection(
+            MATCHED_MESH, paint_error=RuntimeError(PAINT_TIMEOUT), final_sha="b" * 64)
+        self.assertFalse(result["input_unchanged"])
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error"], "Input changed during native inspection")
+        self.assertEqual(json.loads(Path(result["receipt_path"]).read_text(encoding="utf-8")), result)
 
     def test_paint_validation_error_still_fails(self):
         result, _ = self.run_inspection(MATCHED_MESH, paint_error=ValueError("invalid paint"))
