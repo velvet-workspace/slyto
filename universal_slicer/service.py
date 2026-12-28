@@ -390,7 +390,7 @@ class Service:
         identity = identity or self.selected
         matches = [i for i in self.inventory["installations"] if i["id"] == identity]
         if len(matches) != 1:
-            raise ValueError("Select an exact installation with slicer_select before execution")
+            raise ValueError("Provide an exact installation ID in slicer_id on this call. Shared HTTP relays do not retain selections.")
         return {**matches[0], **self.profiles.get(identity, {})}
 
     def _new_path(self, tool):

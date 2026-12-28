@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0a57 - Snapmaker Orca process profile copies
+
+- Check the full native export for unrelated changes, including retraction overrides outside the editable process profile. Report additional key names without publishing their values.
+- Explain how to pass an explicit installation ID when a shared HTTP relay cannot use a previous selection.
+- For Snapmaker Orca 2.4.3, preserve the single flow variant when the native engine exports a scalar process preset as a one-element array. Keep explicit arrays and strict readback checks.
+
 ## 0.3.0a56 - Repair one defect in native_inspect
 
 - `universal_slicer/native_inspect.py`: one defect that the automatic audit of the installed file found, with a test.

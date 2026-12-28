@@ -170,6 +170,54 @@ class ProfileEditContracts(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertFalse((self.root / "native-profile-edits").exists())
 
+    def test_unrequested_changes_outside_process_are_not_verified(self):
+        key = "filament_retract_when_changing_layer"
+        for old, new in [({key: ["nil"]}, {key: ["0"]}), ({}, {key: None}),
+                         ({key: None}, {}), ({key: ["0", "0"]}, {key: ["0"]})]:
+            with self.subTest(old=old, new=new), patch.object(module, "_native_values", side_effect=[
+                    ({"status": "verified"}, {"layer_height": "0.2", **old}),
+                    ({"status": "verified"}, {"layer_height": "0.16", **new})]):
+                result = self.configure({"layer_height": 0.16})
+                self.assertEqual(result["status"], "failed")
+                self.assertTrue(result["value_verification"]["layer_height"]["verified"])
+                self.assertEqual(result["unrequested_export_changes"], [key])
+                self.assertFalse(result["requested_effects_verified"])
+                self.assertTrue(result["source_profiles_unchanged"])
+
+    def test_snapmaker_scalar_preset_with_one_exported_flow_variant(self):
+        key = "accel_to_decel_factor"
+        self.process_data[key] = "50%"
+        self.process.write_text(json.dumps(self.process_data))
+        self.target.update(name="Snapmaker Orca", version="2.4.3")
+        with patch.object(module, "_native_values", side_effect=[
+                ({"status": "verified"}, {key: ["50%"]}),
+                ({"status": "verified"}, {key: ["30%"]})]):
+            result = self.configure({key: 30})
+        self.assertEqual(result["status"], "verified", result.get("error"))
+        self.assertEqual(result["requested_changes"], {key: 30})
+        self.assertEqual(result["value_verification"][key]["native_value"], ["30%"])
+        self.assertEqual(json.loads(Path(result["process_copy"]["path"]).read_text())[key], ["30%"])
+        self.assertEqual(json.loads(self.process.read_text())[key], "50%")
+
+    def test_snapmaker_keeps_exact_vector_and_unit_checks(self):
+        key = "accel_to_decel_factor"
+        self.process_data[key] = "50%"
+        self.process.write_text(json.dumps(self.process_data))
+        for name, version, before, after in [
+                ("Snapmaker Orca", "2.4.3", ["50%"], ["50%"]),
+                ("Snapmaker Orca", "2.4.3", ["50%"], ["30"]),
+                ("Snapmaker Orca", "2.4.3", ["50%"], ["30%", "30%"]),
+                ("Snapmaker Orca", "2.4.3", ["50%", "55%"], ["30%", "30%"]),
+                ("Snapmaker Orca", "2.4.2", ["50%"], ["30%"]),
+                ("OrcaSlicer", "2.4.3", ["50%"], ["30%"])]:
+            self.target.update(name=name, version=version)
+            with self.subTest(target=name, version=version, before=before, after=after), patch.object(
+                    module, "_native_values", side_effect=[
+                        ({"status": "verified"}, {key: before}), ({"status": "verified"}, {key: after})]):
+                result = self.configure({key: "30%"})
+                self.assertEqual(result["status"], "failed")
+                self.assertFalse(result["value_verification"][key]["verified"])
+
     def test_native_ignored_value_retains_failed_readback_and_original_files(self):
         self.ignored.add("enable_support")
         result = self.configure()
