@@ -200,6 +200,15 @@ def configure_process_profile_copy(target, profile_path, source, changes, worksp
                 if not isinstance(vector, list) or not vector or len(requested) != len(vector):
                     raise native.NativeCliError(f"{key} requires the exact exported vector length")
                 spec["native_json_value"] = [_native_literal(v, template) for v, template in zip(requested, vector)]
+            elif (spec["kind"] == "native_literal"
+                  and target.get("name") == "Snapmaker Orca" and target.get("version") == "2.4.3"
+                  and not isinstance(context["process"][key], list)
+                  and isinstance(before[key], list) and len(before[key]) == 1
+                  and isinstance(before[key][0], (str, int, float))):
+                # Some scalar OEM presets are exported as one flow variant.
+                # Preserve the original literal and units. Never broadcast a
+                # request to multiple variants or relax the reload comparison.
+                spec["native_json_value"] = [spec["native_json_value"]]
             native_values[key] = (spec["native_json_value"] if spec["kind"] == "native_literal"
                                   else setting_types.native_setting_value(spec, context["process"][key]))
             modified[key] = native_values[key]

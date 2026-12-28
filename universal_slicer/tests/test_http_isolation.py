@@ -153,6 +153,7 @@ class HTTPIsolation(unittest.TestCase):
                             missing = call("write", "slicer_profile_select", profile="unused.json")
                             self.assertEqual(missing["status"], "error", missing)
                             self.assertIn("exact installation", missing["error"])
+                            self.assertIn("slicer_id", missing["error"])
                             probe.assert_not_called()
                             value = call("write", "slicer_profile_select", slicer_id=name, profile="test.json")
                             self.assertEqual(value["profile"], fields["selected_profile"])
