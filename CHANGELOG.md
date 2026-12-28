@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0a61 - Native Orca statistics and shared catalog bounds
+
+- Export the original OrcaSlicer 2.5.5 statistics alongside validated local G-code. Verify the generator before publishing the pair. Plate selection support is unchanged.
+- Source 123 existing numeric limits from agreeing vendor catalogs. Preserve the existing scopes, aliases, exceptions and public schemas.
+
 ## 0.3.0a60 - Preserve verified geometry on paint inspection errors
 
 - Return partial evidence when the optional native paint call raises a runtime error after a successful mesh comparison. Bounds mismatches and changed inputs still fail.

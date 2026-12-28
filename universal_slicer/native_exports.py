@@ -725,7 +725,8 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
         raise native.NativeCliError("plan_only must be boolean")
     if not isinstance(include_statistics, bool):
         raise native.NativeCliError("include_statistics must be boolean")
-    orca_statistics = identity == ("orcaslicer", "2.5.2")
+    # Statistics support and labelled plate selection are independent.
+    orca_statistics = identity in {("orcaslicer", "2.5.2"), ("orcaslicer", "2.5.5")}
     material_statistics = identity in {("bambu studio", "02.09.02.65"), ("snapmaker orca", "2.4.2")}
     if include_statistics and not (orca_statistics or material_statistics):
         raise native.NativeCliError("Native statistics unavailable for this exact version")
@@ -898,6 +899,8 @@ def slice_local(target: dict[str, Any], input_path: str | Path, output_path: str
             # Validate the native sidecar before publishing either output.
             statistics_source = candidate.with_suffix(".statistics.json")
             statistics = _read_native_statistics(statistics_source)
+            if identity == ("orcaslicer", "2.5.5") and statistics["generator"] != "OrcaSlicer 2.5.5":
+                raise native.NativeCliError("Native statistics generator differs from selected OrcaSlicer")
         if include_statistics:
             # Do not expose validated outputs if their recorded inputs have
             # already changed during native execution or statistics parsing.
