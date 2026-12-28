@@ -89,7 +89,9 @@ def profile_args(target: dict[str, Any]) -> list[str]:
         argv += ["--load-settings", ";".join(settings)]
     if filaments:
         argv += ["--load-filaments", ";".join(filaments)]
-    return argv
+    from .model_profiles import overhang_args
+    meta = target.get("selected_profile", {}).get("source_provenance", {})
+    return argv + overhang_args(target, {"velvetos": meta})
 
 
 def _number(value: Any, name: str, *, positive: bool = False) -> float:
@@ -252,6 +254,15 @@ def run_native(target: dict[str, Any], input_path: str | Path, output_path: str 
     timeout = _number(timeout, "timeout", positive=True)
     source, destination, root = _validate_paths(target, input_path, output_path, workspace)
     ops = _validate_operations(operations, _target_mode(target))
+    # Flash 1.7.26 can crash on bare geometry export
+    # (Windows 0xc0000005). Do not substitute an STL for a requested project.
+    if (target.get("name"), target.get("version")) == ("Flash Studio Desktop", "1.7.26"):
+        if source.suffix.lower() != ".3mf":
+            raise NativeCliError("Flash 1.7.26 requires a saved project for 3MF export. "
+                                 "Use mesh_transform_copy with a new .stl path for a mesh.")
+        with zipfile.ZipFile(source) as archive:
+            if not {"Metadata/model_settings.config", "Metadata/project_settings.config"} <= set(archive.namelist()):
+                raise NativeCliError("Flash 1.7.26 needs a saved 3MF project with plate and process metadata")
     source_hash = _sha256(source)
     run_dir = root / "native-evidence" / uuid.uuid4().hex
     run_dir.mkdir(parents=True)

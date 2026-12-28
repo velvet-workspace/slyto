@@ -406,6 +406,8 @@ def assemble_project_copy(target, plates, output, workspace, *, timeout=120):
     binary = Path(target["path"]).expanduser().resolve()
     if not binary.is_file():
         raise native.NativeCliError("Installed native slicer executable does not exist")
+    if (target.get("name"), target.get("version")) == ("Flash Studio Desktop", "1.7.26"):
+        raise native.NativeCliError("Flash 1.7.26 assembly export can crash. Use project_transform_copy on a saved 3MF.")
     recipe = normalize_recipe(plates)
     has_special_volumes = any(row.get("subtype", "normal_part") != "normal_part"
                               for plate in recipe["plates"] for row in plate["objects"])
