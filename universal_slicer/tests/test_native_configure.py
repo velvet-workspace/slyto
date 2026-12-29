@@ -152,6 +152,19 @@ class ConfigureContracts(unittest.TestCase):
         self.assertEqual(result["native_tracking_updates"]["different_settings_to_system"]["before"], self.before["different_settings_to_system"])
         self.assertEqual(result["settings_verification"]["native_tracking_updates_persisted"], {"different_settings_to_system": True})
 
+    def test_orca_255_tracks_bridge_density_without_duplicating_existing_overrides(self):
+        self.target.update(name="OrcaSlicer", version="2.5.5")
+        slots = ["enable_prime_tower;sparse_infill_density", "filament_flow_ratio", ""]
+        self.before.update(bridge_density="100%", different_settings_to_system=slots)
+        expected = [slots[0] + ";bridge_density", *slots[1:]]
+        self.after = dict(self.before, bridge_density="93%", sparse_infill_density="24%",
+                          different_settings_to_system=expected)
+        result = self.run_case({"bridge_density": 93, "sparse_infill_density": 24})
+        self.assertEqual(result["status"], "verified")
+        generated = json.loads(Path(self.native_target["native_settings"][0]).read_text())
+        self.assertEqual(generated["different_settings_to_system"], expected)
+        self.assertTrue(result["settings_verification"]["native_tracking_updates_persisted"]["different_settings_to_system"])
+
     def test_dropped_native_override_tracking_does_not_claim_a_persistent_edit(self):
         self.target.update(name="OrcaSlicer", version="2.5.2")
         self.before["different_settings_to_system"] = ["enable_prime_tower", "", ""]

@@ -690,22 +690,24 @@ def configure_project_copy(target: dict[str, Any], input3mf: str | Path, output3
             result["load_envelope_adaptation"] = {
                 key: {"before": before.get(key), "after": value} for key, value in envelope.items() if before.get(key) != value}
             modified.update(envelope)
-            # Source- and execution-proven stock Orca 2.5.2 behavior: any
+            # Stock Orca 2.5.2 and 2.5.5: any
             # nonempty tracking slot makes native reopen refresh unlisted keys
             # from the system preset. Preserve the opaque existing slot text
             # and append only our fixed simple identifiers. Native Config.cpp
             # uses this same semicolon form; no inheritance parser is added.
             tracking = before.get("different_settings_to_system")
             if (str(target.get("name", "")).casefold() == "orcaslicer"
-                    and str(target.get("version", "")) == "2.5.2"
+                    and str(target.get("version", "")) in {"2.5.2", "2.5.5"}
                     and isinstance(tracking, list) and tracking and any(tracking)):
                 if not all(isinstance(slot, str) for slot in tracking):
                     raise native.NativeCliError("Native override-tracking slots must be strings")
-                updated_tracking = list(tracking)
-                updated_tracking[0] += (";" if updated_tracking[0] else "") + ";".join(requested)
-                modified["different_settings_to_system"] = updated_tracking
-                tracking_updates["different_settings_to_system"] = {"before": tracking, "after": updated_tracking}
-                result["native_tracking_updates"] = tracking_updates
+                missing = [key for key in requested if f";{key};" not in f";{tracking[0]};"]
+                if missing:
+                    updated_tracking = list(tracking)
+                    updated_tracking[0] += (";" if updated_tracking[0] else "") + ";".join(missing)
+                    modified["different_settings_to_system"] = updated_tracking
+                    tracking_updates["different_settings_to_system"] = {"before": tracking, "after": updated_tracking}
+                    result["native_tracking_updates"] = tracking_updates
         _write_settings(modified_path, modified, mode)
         # Read our serialized native file back before passing it to the slicer.
         if _read_settings(modified_path, mode) != modified:
